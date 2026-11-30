@@ -24,6 +24,7 @@
     "test:ads:filters": "playwright test tests/specs/ads/filters",
     "test:customers": "playwright test tests/specs/customers",
     "test:customers:filters": "playwright test tests/specs/customers/filters",
+    "test:customers:groups": "playwright test tests/specs/customers/groups --workers=1",
     "test:widget": "playwright test tests/specs/whatsapp-widget --workers=1",
     "test:settings": "playwright test tests/specs/settings --workers=1",
     "test:api":"playwright test tests/specs/auth/login.api.spec.ts",

@@ -9,3 +9,10 @@ node_modules/
 
 # بيانات الدخول (محلي بس – انسخ testdata.example.json)
 /tests/testdata/testdata.json
+
+# JMeter: بيانات الدخول والنتايج (محلي بس)
+/performance/users.csv
+/performance/results/
+/performance/*.log
+/performance/endpoints.txt
+/performance/sallamat-load.jmx

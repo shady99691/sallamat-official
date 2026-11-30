@@ -195,6 +195,51 @@ npx playwright test tests/specs/customers/filters/06-sorting.spec.ts
 npx playwright test tests/specs/customers/filters/07-combined.spec.ts
 ```
 
+### 👥 Customer Groups (تاب المجموعات – البحث + إنشاء مجموعة)
+
+> كل مجموعة التيست بيعملها بتتحذف في الآخر أوتوماتيك.
+
+```bash
+# الفولدر كله (ورا بعض)
+npm run test:customers:groups
+
+# Search – اسم موجود
+npx playwright test tests/specs/customers/groups/01-search-existing-name.spec.ts
+
+# Search – جزء من الاسم
+npx playwright test tests/specs/customers/groups/02-search-partial-name.spec.ts
+
+# Search – UPPER / lower
+npx playwright test tests/specs/customers/groups/03-search-case-insensitive.spec.ts
+
+# Search – اسم مش موجود (لا توجد بيانات)
+npx playwright test tests/specs/customers/groups/04-search-no-results.spec.ts
+
+# Search – مسح البحث
+npx playwright test tests/specs/customers/groups/05-search-clear.spec.ts
+
+# Search – النص في الـ URL
+npx playwright test tests/specs/customers/groups/06-search-url.spec.ts
+
+# Search – نص فيه مسافة (🐞 Bug – التيست بيقع لحد ما يتصلح)
+npx playwright test tests/specs/customers/groups/07-search-name-with-space.spec.ts
+
+# إنشاء مجموعة جديدة
+npx playwright test tests/specs/customers/groups/08-create-group.spec.ts
+
+# إنشاء – الاسم فاضي / مسافات (حفظ مقفول)
+npx playwright test tests/specs/customers/groups/09-create-empty-name.spec.ts
+
+# إنشاء – إلغاء
+npx playwright test tests/specs/customers/groups/10-create-cancel.spec.ts
+
+# إنشاء – علامة X
+npx playwright test tests/specs/customers/groups/11-create-close-icon.spec.ts
+
+# إنشاء – اسم مكرر (422)
+npx playwright test tests/specs/customers/groups/12-create-duplicate-name.spec.ts
+```
+
 ---
 
 ## 💬 WhatsApp Widget (واتساب ودجت)
@@ -255,6 +300,42 @@ npx playwright test tests/specs/settings/change-password/05-cancel.spec.ts
 ```
 
 > ⚠️ شغّل كل فايل لوحده. `01` بيغيّر باسوورد الأكونت فعلًا وبعدين يرجّعه للقديم. لو اتشغّل مع الفايلات التانية في نفس الوقت، اللوجين بتاعها هيفشل. لو الرجوع فشل، الباسوورد المؤقت بيتطبع في رسالة الخطأ.
+
+---
+
+## 🚀 الأداء (JMeter)
+
+> محتاج Java و JMeter 5.6.3. الأوامر دي بتتكتب في **PowerShell** من فولدر المشروع. التفاصيل في `README.md`.
+
+```powershell
+# مرة واحدة: ملف بيانات الدخول (وبعدين اكتب فيه الإيميل والباسوورد)
+Copy-Item performance/users.example.csv performance/users.csv
+
+# لو JMeter مش في المسار الافتراضي (Downloads)
+$env:JMETER="C:\path\to\jmeter.bat"
+
+# Smoke – الافتراضي: user واحد، 3 لفات، rampup ثانية
+.\performance\run.bat
+
+# Smoke – [users] [loops] [rampup-seconds]
+.\performance\run.bat 5 5 30
+
+# تسجيل الـ endpoints (لازم قبل أول رن حمل): لف على الصفحات وبعدين اقفل المتصفح
+node performance/capture-endpoints.js
+
+# Load – الافتراضي: 5 users، 5 دقايق، rampup 60 ثانية
+.\performance\load.bat
+
+# Load – [users] [minutes] [rampup-seconds]
+.\performance\load.bat 5 10 60
+
+# من غير ما الريبورت يفتح لوحده
+$env:NO_OPEN="1"; .\performance\load.bat
+```
+
+> النتايج في `performance/results/<التاريخ-الوقت>/`، والريبورت `report/index.html`.
+>
+> ⚠️ على البيئة التجريبية بس، ومتزوّدش الحمل من غير موافقة المسؤولين عنها. الـ smoke بيعمل لوجين لكل user، والموقع بيرفض logins كتير ورا بعض.
 
 ---
 
@@ -331,6 +412,7 @@ $env:ARABIC_RAW="1"; npx playwright test tests/specs/customers/uploadCustomers.s
 | فلاتر الإعلانات | `tests/specs/ads/filters` |
 | العملاء | `tests/specs/customers` |
 | فلاتر العملاء | `tests/specs/customers/filters` |
+| مجموعات العملاء (بحث + إنشاء) | `tests/specs/customers/groups` |
 | واتساب ودجت (كله) | `tests/specs/whatsapp-widget` |
 | واتساب ودجت (تعديل المحتوى) | `tests/specs/whatsapp-widget/01-update-content.spec.ts` |
 | الإعدادات (تغيير كلمة السر كله) | `tests/specs/settings` |
