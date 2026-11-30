@@ -24,7 +24,8 @@
 6. [تشغيل التستات](#تشغيل-التستات)
 7. [إزاي التستات بتشتغل](#إزاي-التستات-بتشتغل)
 8. [إزاي تضيف تيست جديد](#إزاي-تضيف-تيست-جديد)
-9. [التقارير (reports/)](#التقارير-reports)
+9. [اختبارات الأداء (performance/)](#اختبارات-الأداء-performance)
+10. [التقارير (reports/)](#التقارير-reports)
 
 ## المشروع بيختبر إيه؟
 
@@ -40,6 +41,7 @@
 | **العملاء** | تنزيل ملف الإكسل، ملؤه ببيانات عملاء، رفعه وتأكيد الرفع + البحث وكل الفلاتر (نوع العميل، التاريخ، الحملات، النوع، الترتيب، فلاتر مجمّعة) |
 | **واتساب ودجت** | تعديل محتوى الرسائل، تخصيص المظهر (الموقع / الحجم / الإزاحة / اللون)، التفاعل (عند التمرير / عند الخمول)، إيقاف الودجت، رفع صورة الشعار، المعاينة اللايف + الـ validation (العنوان أقل من 5 حروف، الرقم فاضي) |
 | **الإعدادات – تغيير كلمة السر** | تغيير ناجح ورجوع للقديم + حقول فاضية، تأكيد مش مطابق، باسوورد حالي غلط، إلغاء |
+| **الأداء (JMeter)** | Smoke و Load على الـ APIs – التفاصيل في [اختبارات الأداء](#اختبارات-الأداء-performance) |
 
 ## هيكل المشروع
 
@@ -87,14 +89,27 @@ sallamat-official/
 │   │   │       └── 04-inactive.spec.ts
 │   │   ├── customers/
 │   │   │   ├── uploadCustomers.spec.ts
-│   │   │   └── filters/                # فلاتر العملاء
-│   │   │       ├── 01-search.spec.ts
-│   │   │       ├── 02-customer-type.spec.ts
-│   │   │       ├── 03-date-range.spec.ts
-│   │   │       ├── 04-campaign.spec.ts
-│   │   │       ├── 05-gender.spec.ts
-│   │   │       ├── 06-sorting.spec.ts
-│   │   │       └── 07-combined.spec.ts
+│   │   │   ├── filters/                # فلاتر العملاء
+│   │   │   │   ├── 01-search.spec.ts
+│   │   │   │   ├── 02-customer-type.spec.ts
+│   │   │   │   ├── 03-date-range.spec.ts
+│   │   │   │   ├── 04-campaign.spec.ts
+│   │   │   │   ├── 05-gender.spec.ts
+│   │   │   │   ├── 06-sorting.spec.ts
+│   │   │   │   └── 07-combined.spec.ts
+│   │   │   └── groups/                 # تاب المجموعات: البحث + إنشاء مجموعة – كل كيس في فايل
+│   │   │       ├── 01-search-existing-name.spec.ts
+│   │   │       ├── 02-search-partial-name.spec.ts
+│   │   │       ├── 03-search-case-insensitive.spec.ts
+│   │   │       ├── 04-search-no-results.spec.ts
+│   │   │       ├── 05-search-clear.spec.ts
+│   │   │       ├── 06-search-url.spec.ts
+│   │   │       ├── 07-search-name-with-space.spec.ts
+│   │   │       ├── 08-create-group.spec.ts
+│   │   │       ├── 09-create-empty-name.spec.ts
+│   │   │       ├── 10-create-cancel.spec.ts
+│   │   │       ├── 11-create-close-icon.spec.ts
+│   │   │       └── 12-create-duplicate-name.spec.ts
 │   │   ├── whatsapp-widget/            # واتساب ودجت – كل كيس في فايل
 │   │   │   ├── 01-update-content.spec.ts
 │   │   │   ├── 02-main-title-validation.spec.ts
@@ -125,12 +140,14 @@ sallamat-official/
 │   │   ├── AdsListPage.ts
 │   │   ├── CustomersPage.ts
 │   │   ├── CustomersListPage.ts
+│   │   ├── CustomerGroupsPage.ts
 │   │   ├── WhatsAppWidgetPage.ts
 │   │   └── SettingsPage.ts
 │   ├── fixtures/                   # Playwright fixtures (تجهيز مشترك قبل التستات)
 │   │   ├── campaignsList.fixture.ts
 │   │   ├── adsList.fixture.ts
 │   │   ├── customersList.fixture.ts
+│   │   ├── customerGroups.fixture.ts
 │   │   └── templatesList.fixture.ts
 │   ├── utils/                      # أدوات مساعدة
 │   │   ├── apiLogFormat.ts
@@ -146,6 +163,13 @@ sallamat-official/
 │       ├── sample.png
 │       ├── sample.mp4
 │       └── sample.pdf
+├── performance/                    # اختبارات الأداء (JMeter)
+│   ├── sallamat-smoke.jmx
+│   ├── run.bat                     # تشغيل الـ smoke
+│   ├── capture-endpoints.js        # تسجيل الـ endpoints
+│   ├── build-load-test.js          # توليد ملف الحمل
+│   ├── load.bat                    # تشغيل اختبار الحمل
+│   └── users.example.csv           # انسخه باسم users.csv
 ├── reports/                        # تقارير المشروع
 │   ├── report.html                 # التقرير (HTML) – مصدر الـ PDF
 │   └── Sallamat-Automation-Report.pdf
@@ -263,6 +287,25 @@ sallamat-official/
 | `06-sorting.spec.ts` | الترتيب الزمني (الأحدث للأقدم والعكس) بـ `updated_at` |
 | `07-combined.spec.ts` | فلاتر مجمّعة (بحث + نوع + نوع عميل) واسترجاعها من الـ URL بعد reload |
 
+#### `specs/customers/groups/` – تاب "المجموعات" (البحث + إنشاء مجموعة)
+
+كل مجموعة التيست بيعملها بتتحذف أوتوماتيك في الآخر (الـ fixture) ➜ داتا الأكونت بترجع زي ما كانت.
+
+| الملف | بيعمل إيه |
+|---|---|
+| `01-search-existing-name.spec.ts` | البحث باسم مجموعة موجودة ➜ تظهر هي بس (`filter[name]`) |
+| `02-search-partial-name.spec.ts` | البحث بجزء من الاسم ➜ كل النتايج فيها النص |
+| `03-search-case-insensitive.spec.ts` | البحث مش حساس لـ UPPER / lower |
+| `04-search-no-results.spec.ts` | البحث باسم مش موجود ➜ "لا توجد بيانات" |
+| `05-search-clear.spec.ts` | مسح البحث يرجّع كل المجموعات |
+| `06-search-url.spec.ts` | نص البحث بيتحفظ في الـ URL (`?name=`) |
+| `07-search-name-with-space.spec.ts` | 🐞 Bug: البحث بنص فيه مسافة مش بيرجّع حاجة ➜ التيست بيقع (Failed) لحد ما الـ Bug يتصلح |
+| `08-create-group.spec.ts` | إنشاء مجموعة جديدة ➜ `POST /api/customer-groups` ➜ تظهر أول الجدول بـ 0 عملاء وتاريخ النهارده |
+| `09-create-empty-name.spec.ts` | زرار "حفظ" مقفول لو الاسم فاضي أو مسافات بس |
+| `10-create-cancel.spec.ts` | "إلغاء" يقفل النافذة من غير POST ولا مجموعة جديدة |
+| `11-create-close-icon.spec.ts` | علامة X تقفل النافذة من غير POST ولا مجموعة جديدة |
+| `12-create-duplicate-name.spec.ts` | اسم مكرر ➜ 422 + رسالة "اسم الجروب مستخدم بالفعل"، والنافذة تفضل مفتوحة ومفيش مجموعة مكررة |
+
 #### `specs/whatsapp-widget/` – واتساب ودجت
 
 كل كيس في فايل لوحده. التستات اللي بتحفظ بتتأكد من 3 حاجات:
@@ -337,6 +380,7 @@ sallamat-official/
 | `campaignsList.fixture.ts` | بيستخدمه ملفات `manual-filters/` و`auto-filters/`. **بيعمل login مرة واحدة بس لكل worker** ويحفظ الـ session (`storageState`) ويعيد استخدامها في كل التستات – لأن الموقع بيرفض logins كتير ورا بعض. بعدين بيفعّل طباعة الـ APIs ويفتح الصفحة من غير فلاتر، ويدّي التيست الصفحة جاهزة: `manualList` (الحملات اليدوية) أو `autoList` (الحملات التلقائية). بعد التيست بيعمل `page.pause()` (إلا لو `CI` أو `NO_PAUSE=1`) |
 | `adsList.fixture.ts` | بيستخدمه `ads/filters/`. نفس الـ session المشتركة ← يفتح صفحة داخلية ← يضغط تاب "صندوق الإعلان" في السيدبار ← يطبع APIs الإعلانات. بيدّي التيست `adsList` |
 | `customersList.fixture.ts` | بيستخدمه `customers/filters/`. نفس الـ session ← يفتح صفحة العملاء من غير فلاتر ← يطبع `GET /api/customers` لنتيجة الأكشن بس (مش تحميل الصفحة). بيدّي التيست `customersList` |
+| `customerGroups.fixture.ts` | بيستخدمه `customers/groups/`. نفس الـ session ← يفتح صفحة العملاء ← تاب "المجموعات" (`groupsList`) ← يطبع APIs المجموعات. `group` ➜ مجموعة جديدة باسم فريد للتيست. بعد التيست بيحذف كل مجموعة التيست عملها |
 | `templatesList.fixture.ts` | بيستخدمه `templates/manage/`. نفس الـ session ← يعمل قالب نصي جديد (`template`) ← يفتح صفحة القوالب (`templatesList`). بعد التيست بيحذف القالب لو لسه موجود |
 
 الاستخدام في التيست:
@@ -448,6 +492,7 @@ Copy-Item tests/testdata/testdata.example.json tests/testdata/testdata.json
 | `npm run test:ads:filters` | فلاتر الإعلانات بس |
 | `npm run test:customers` | العملاء (رفع بالإكسل + فلاتر) |
 | `npm run test:customers:filters` | فلاتر العملاء بس |
+| `npm run test:customers:groups` | تاب المجموعات (البحث + إنشاء مجموعة) – الـ 12 فايل ورا بعض |
 | `npm run test:widget` | واتساب ودجت (الـ 8 فايلات ورا بعض) |
 | `npm run test:settings` | تغيير كلمة السر (الـ 5 فايلات ورا بعض) |
 | `npm run test:api` | تستات الـ API بس |
@@ -526,11 +571,59 @@ $env:HEADLESS="1"; $env:NO_PAUSE="1"; npm run test:filters
 4. **الملفات اللي بتترفع** حطها في `tests/assets/`، و**البيانات الثابتة** في `tests/testdata/`.
 5. شغّل `npm run typecheck` وبعدين التيست.
 
+## اختبارات الأداء (`performance/`)
+
+اختبارات أداء على الـ APIs بـ **Apache JMeter 5.6.3**. بعد اللوجين كل الطلبات **GET بس**، مع think time من 1 لـ 3 ثواني، وكل رد لازم يكون `200`.
+
+| الملف | بيعمل إيه |
+|---|---|
+| `sallamat-smoke.jmx` | لوجين لكل user + 4 طلبات (العملاء، المجموعات، الحملات اليدوية، الحملات التلقائية) |
+| `run.bat` | يشغّل الـ smoke: `run.bat [users] [loops] [rampup-seconds]` – الافتراضي `1 3 1` |
+| `capture-endpoints.js` | يفتح المتصفح ويسجّل كل GET endpoint المنصة بتطلبه وإنت بتتصفح ➜ `endpoints.txt` |
+| `build-load-test.js` | يحوّل `endpoints.txt` لـ `sallamat-load.jmx` (بياخد اللوجين والإعدادات من الـ smoke). بيتخطى export / download / logout / send، وأي سطر أوله `#` |
+| `load.bat` | يبني ملف الحمل ويشغّله: `load.bat [users] [minutes] [rampup-seconds]` – الافتراضي `5 5 60`. لوجين مرة واحدة والتوكن بيتشارك بين كل الـ users |
+| `users.example.csv` | نموذج بيانات الدخول ➜ انسخه باسم `users.csv` |
+
+مش في git (محلي بس): `users.csv`، `results/`، `endpoints.txt`، `sallamat-load.jmx`، وملفات `.log`.
+
+### التجهيز
+
+1. سطّب Java ونزّل JMeter 5.6.3. المسار الافتراضي `%USERPROFILE%\Downloads\apache-jmeter-5.6.3\apache-jmeter-5.6.3\bin\jmeter.bat`، ولو في مكان تاني: `$env:JMETER="C:\path\to\jmeter.bat"`
+2. اعمل ملف بيانات الدخول واكتب فيه الإيميل والباسوورد:
+   ```powershell
+   Copy-Item performance/users.example.csv performance/users.csv
+   ```
+
+### التشغيل
+
+```powershell
+# Smoke: user واحد، 3 لفات
+.\performance\run.bat
+
+# قبل أول رن حمل: سجّل الـ endpoints (لف على الصفحات وبعدين اقفل المتصفح)
+node performance/capture-endpoints.js
+
+# Load: 5 users لمدة 5 دقايق
+.\performance\load.bat 5 5 60
+```
+
+كل رن بيتحفظ في `performance/results/<التاريخ-الوقت>/`: `data.jtl` + `jmeter.log` + ريبورت HTML في `report/index.html` (بيفتح لوحده، إلا لو `$env:NO_OPEN="1"`).
+
+### آخر نتيجة (30 نوفمبر 2026 – البيئة التجريبية)
+
+| users | المدة | الطلبات | الأخطاء | المتوسط | الوسيط | 95th | الأقصى | طلب/ثانية |
+|---|---|---|---|---|---|---|---|---|
+| 5 | 5 دقايق | 629 | 0% | 205 ms | 166 ms | 430 ms | 1409 ms | 2.09 |
+
+ده خط أساس بحمل خفيف، مش اختبار لأقصى سعة.
+
+> ⚠️ شغّل على البيئة التجريبية بس، ومتزوّدش الحمل من غير موافقة المسؤولين عنها. الموقع بيرفض logins كتير ورا بعض، والـ smoke بيعمل لوجين لكل user.
+
 ## التقارير (`reports/`)
 
 | الملف | فيه إيه |
 |---|---|
-| `report.html` | تقرير الأتمتة (عربي، مقاس A4): ملخص تنفيذي، اللي اتعمل في كل وحدة وعدد التستات (88 تيست في 49 ملف)، بنية الإطار، تقييم أداة **e2e** كإضافة محتملة (مقارنة مع Playwright، الفوايد، المخاطر)، والتوصية بتجربة محدودة (PoC) |
+| `report.html` | تقرير الأتمتة (عربي، مقاس A4): ملخص تنفيذي، اللي اتعمل في كل وحدة وعدد التستات (102 تيست في 61 ملف)، بنية الإطار، **نتايج اختبارات الأداء**، تقييم أداة **e2e** كإضافة محتملة (مقارنة مع Playwright، الفوايد، المخاطر)، والتوصية بتجربة محدودة (PoC) |
 | `Sallamat-Automation-Report.pdf` | نفس التقرير كـ PDF جاهز للإرسال |
 
 لو عدّلت التقرير: عدّل `report.html` وافتحه في البراوزر ← Print ← Save as PDF عشان تطلّع الـ PDF من جديد.
