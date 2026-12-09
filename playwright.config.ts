@@ -48,6 +48,8 @@ export default defineConfig({
   reporter: [
     ['list'],
     ['html', { outputFolder: 'playwright-report', open: process.env.CI ? 'never' : 'always' }],
+    /* في آخر كل رن: تنضيف الداتا اللي التستات عملتها (CLEANUP=0 ➜ يطفيه، CLEANUP_DRY_RUN=1 ➜ يطبع بس) */
+    ['./tests/utils/cleanupReporter.ts'],
   ],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {

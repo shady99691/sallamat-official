@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page, type Response } from '@playwright/test';
 import { BasePage } from './BasePage';
+import { BASE_URL } from '../utils/env';
 
 /** أسماء الفلاتر زي ما هي مكتوبة فوق كل فلتر في صفحة العملاء */
 export type CustomersFilterLabel =
@@ -52,7 +53,7 @@ export const normalizeArabic = (s: string) =>
  */
 export class CustomersListPage extends BasePage {
 
-    static readonly URL = 'https://demo.sallamaat.com/customers';
+    static readonly URL = `${BASE_URL}/customers`;
     static readonly API = '/api/customers?';
 
     // ============= Locators =============

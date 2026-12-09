@@ -9,7 +9,7 @@ import { groupsFrom } from '../../../pages/CustomerGroupsPage';
 // ============================================================
 test.describe('Customer Groups – Search', () => {
 
-    test('search by a group name that contains a space finds the group', async ({ groupsList }) => {
+    test('search by a group name that contains a space finds the group', { tag: '@bug' }, async ({ groupsList }) => {
         test.info().annotations.push({ type: 'bug', description: 'Groups search returns no results when the text contains a space' });
 
         const name = `Auto Group ${Date.now()}`;

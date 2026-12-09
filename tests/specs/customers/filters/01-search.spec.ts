@@ -9,7 +9,7 @@ const digits = (s: string) => s.replace(/\D/g, '');
 
 test.describe('Customers – Search', () => {
 
-    test('search by an existing customer name shows only matching customers', async ({ customersList }) => {
+    test('search by an existing customer name shows only matching customers', { tag: '@smoke' }, async ({ customersList }) => {
         // ناخد اسم أول عميل في الجدول ونبحث بجزء منه
         const [firstName] = await customersList.getColumnValues(CUSTOMER_COLUMN.name);
         expect(firstName, 'Table has no customers to search for').toBeTruthy();

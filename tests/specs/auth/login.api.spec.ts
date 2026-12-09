@@ -2,8 +2,8 @@ import { test, expect, type APIRequestContext } from '@playwright/test';
 import testData from '../../testdata/testdata.json';
 import { sendAndLog } from '../../utils/apiLogger';
 import { interpretAuth } from '../../utils/authResult';
+import { BASE_URL } from '../../utils/env';
 
-const BASE_URL = 'https://demo.sallamaat.com';
 
 async function getCsrfToken(request: APIRequestContext): Promise<string> {
     const url = `${BASE_URL}/api/auth/csrf`;

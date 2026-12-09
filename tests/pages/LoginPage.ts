@@ -1,9 +1,10 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { BasePage } from './BasePage';
+import { BASE_URL } from '../utils/env';
 
 export class LoginPage extends BasePage {
     //============= variables =============
-    readonly url = 'https://demo.sallamaat.com/auth?step=login';
+    readonly url: string;
 
     //============= locators ==============
     readonly emailInput: Locator;
@@ -11,8 +12,10 @@ export class LoginPage extends BasePage {
     readonly loginButton: Locator;
 
     //============= constructor ===========
-    constructor(page: Page) {
+    /** baseUrl: البيئة اللي هيعمل لوجين عليها (الافتراضي BASE_URL – المحفظة بتبعت WALLET_BASE_URL) */
+    constructor(page: Page, baseUrl: string = BASE_URL) {
         super(page);
+        this.url = `${baseUrl}/auth?step=login`;
         this.emailInput = page.locator("//input[@id='email-input']");
         this.passwordInput = page.locator("//input[@id='password-password']");
         this.loginButton = page.getByRole('button', { name: 'تسجيل الدخول' });

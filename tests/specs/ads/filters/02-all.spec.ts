@@ -8,7 +8,7 @@ test.describe.configure({ mode: 'default' });
 
 test.describe('Ads – Tab "الكل"', () => {
 
-    test('"الكل" shows active and inactive ads together', async ({ adsList }) => {
+    test('"الكل" shows active and inactive ads together', { tag: '@smoke' }, async ({ adsList }) => {
         await adsList.selectTab('الكل');
         await expect.poll(() => adsList.getCardsCount()).toBeGreaterThan(0);
         const all = await adsList.getCards();

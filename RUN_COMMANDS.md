@@ -12,6 +12,64 @@ npx playwright test
 
 ---
 
+## 🏷️ Smoke / Regression / Bugs (Tags)
+
+| Tag | يعني إيه |
+|---|---|
+| `@smoke` | الأساسيات (10 تستات – حوالي دقيقتين): لوجين، بحث الحملات/العملاء/الإعلانات، المحفظة والشحن والسجل ونوافذ تأكيد الحملات. مفيش إرسال ولا داتا جديدة |
+| `@bug` | تستات البجز المعروفة – بتقع أحمر لحد ما البج يتصلح |
+| `@spend` | بيصرف فلوس حقيقية (Skipped من غير `ALLOW_SPEND=1`) |
+| `@payment` | بيبدأ عملية شحن حقيقية لحد صفحة Shopify (مش بيدفع) |
+
+```bash
+# Smoke (الأساسيات)
+npm run test:smoke
+
+# Regression (كل التستات)
+npm run test:regression
+
+# البجز المعروفة بس
+npm run test:bugs
+
+# كل التستات ما عدا البجز المعروفة
+npm run test:no-bugs
+
+# أي Tag مع أي فولدر
+npx playwright test tests/specs/wallet --grep @smoke
+```
+
+## 🌐 البيئات
+
+المشروع كله على **demo**، وفولدر المحفظة (`tests/specs/wallet`) بس على **dev** – الروابط في `tests/utils/env.ts`.
+
+```powershell
+# المشروع على بيئة تانية
+$env:BASE_URL="https://dev.sallamaat.com"; npx playwright test tests/specs/customers
+
+# المحفظة على بيئة تانية
+$env:WALLET_BASE_URL="https://demo.sallamaat.com"; npx playwright test tests/specs/wallet
+```
+
+## 🧹 تنضيف الداتا (لوحده في آخر كل رن)
+
+في آخر أي رن الـ `cleanupReporter` بيمسح داتا التستات من الأكونت اللي اتستخدم في الرن ده بس:
+مسودات الحملات اليدوية، والحملات التلقائية (بيوقفها ويمسحها)، ومجموعات العملاء.
+بيلمس بس الحاجات اللي اسمها بيبدأ بـ `Auto Campaign` / `AutoGroup` / `Auto Group` / `Wallet` / `Bug evidence` وفيه timestamp
+➜ أي داتا حقيقية على الأكونت مستحيل تتمسح. (القوالب والحملات اللي اتبعتت والشحنات المعلّقة مش بتتلمس)
+
+```powershell
+# يطبع اللي هيتمسح من غير ما يمسح
+$env:CLEANUP_DRY_RUN="1"; npx playwright test --grep @smoke
+
+# من غير تنضيف خالص
+$env:CLEANUP="0"; npx playwright test tests/specs/campaigns
+
+# رجّعهم زي ما كانوا
+Remove-Item Env:CLEANUP_DRY_RUN, Env:CLEANUP -ErrorAction SilentlyContinue
+```
+
+---
+
 ## 🔐 Auth
 
 ```bash
@@ -303,6 +361,215 @@ npx playwright test tests/specs/settings/change-password/05-cancel.spec.ts
 
 ---
 
+## 💳 Wallet (المحفظة – أكونت المحفظة)
+
+> كل التستات دي بتشتغل على **أكونت المحفظة** (`walletUser` في `tests/testdata/testdata.json`)، على بيئة الـ **dev** (`https://dev.sallamaat.com`)، والحملات بتستخدم القالب `MESSGAE`، والحملات اليدوية بتتبعت على **أرقام محددة** ➜ الرقم `recipientPhone` (`+201210374619`) بس.
+> 🛑 الأمان: "متابعة للدفع" عمره ما بيوصل للسيرفر (مفيش شحن حقيقي)، وإنشاء / تفعيل الحملات بيتمنع في كل التستات ما عدا اللي مكتوب جنبها إنها بتعمل حاجة حقيقية.
+> 🧪 "رصيد محاكاة" = التيست بيعدّل رد `/api/wallet/show` بس (الرصيد الحقيقي مش بيتغير).
+
+```bash
+# الفولدر كله – الفايلات ورا بعض (--workers=1)
+npm run test:wallet
+```
+
+### 👛 صفحة المحفظة
+
+```bash
+# الفولدر كله
+npm run test:wallet:view
+
+# الكروت التلاتة = الـ API
+npx playwright test tests/specs/wallet/wallet-view/01-summary-cards.spec.ts
+
+# الرصيد = المضاف − المخصوم (ومش سالب)
+npx playwright test tests/specs/wallet/wallet-view/02-balance-equation.spec.ts
+
+# آخر المعاملات (5 بالكتير + من الأحدث للأقدم)
+npx playwright test tests/specs/wallet/wallet-view/03-recent-transactions.spec.ts
+
+# آخر المعاملات = أحدث 5 في السجل الكامل
+npx playwright test tests/specs/wallet/wallet-view/04-recent-match-full-log.spec.ts
+
+# رصيد الهيدر = الرصيد المتاح + بيفتح المحفظة
+npx playwright test tests/specs/wallet/wallet-view/05-header-balance.spec.ts
+
+# عرض جميع المعاملات ➜ السجل
+npx playwright test tests/specs/wallet/wallet-view/06-view-all-link.spec.ts
+
+# شحن المحفظة ➜ صفحة الشحن
+npx playwright test tests/specs/wallet/wallet-view/07-top-up-button.spec.ts
+```
+
+### ➕ شحن المحفظة
+
+```bash
+# الفولدر كله
+npm run test:wallet:topup
+
+# المبلغ فاضي ➜ "يرجى إدخال مبلغ الشحن."
+npx playwright test tests/specs/wallet/top-up/01-empty-amount.spec.ts
+
+# المبلغ = 0 ➜ "يرجى إدخال مبلغ شحن صحيح."
+npx playwright test tests/specs/wallet/top-up/02-zero-amount.spec.ts
+
+# مبلغ سالب
+npx playwright test tests/specs/wallet/top-up/03-negative-amount.spec.ts
+
+# حروف بدل أرقام
+npx playwright test tests/specs/wallet/top-up/04-letters-amount.spec.ts
+
+# كسور عشرية (10.55) مقبولة
+npx playwright test tests/specs/wallet/top-up/05-decimal-amount.spec.ts
+
+# ملخص الشحن (المبلغ + العملة + الرصيد المضاف)
+npx playwright test tests/specs/wallet/top-up/06-summary-matches-amount.spec.ts
+
+# مبلغ أكبر من الحد الأقصى (🐞 Bug – التيست بيقع لحد ما يتصلح)
+npx playwright test tests/specs/wallet/top-up/07-above-max-amount.spec.ts
+
+# إلغاء ➜ المحفظة من غير شحن
+npx playwright test tests/specs/wallet/top-up/08-cancel.spec.ts
+
+# تعذر بدء الدفع ➜ رسالة الخطأ ومفيش شحن
+npx playwright test tests/specs/wallet/top-up/09-start-payment-failure.spec.ts
+```
+
+### 🧾 سجل المعاملات
+
+```bash
+# الفولدر كله
+npm run test:wallet:transactions
+
+# الإجماليات = الـ API = صفحة المحفظة
+npx playwright test tests/specs/wallet/transactions/01-summary-totals.spec.ts
+
+# إجمالي الشحن = الناجحة بس
+npx playwright test tests/specs/wallet/transactions/02-topup-total-success-only.spec.ts
+
+# الترتيب الافتراضي (آخر تحديث – الأحدث الأول)
+npx playwright test tests/specs/wallet/transactions/03-default-sort.spec.ts
+
+# من الأقدم للأحدث
+npx playwright test tests/specs/wallet/transactions/04-sort-oldest-first.spec.ts
+
+# ترتيب حسب تاريخ الإنشاء
+npx playwright test tests/specs/wallet/transactions/05-sort-by-created.spec.ts
+
+# بحث بجزء من مرجع الدفع
+npx playwright test tests/specs/wallet/transactions/06-search-payment-reference.spec.ts
+
+# بحث من غير نتايج ➜ "لا توجد نتائج مطابقة"
+npx playwright test tests/specs/wallet/transactions/07-search-no-results.spec.ts
+
+# مسح البحث
+npx playwright test tests/specs/wallet/transactions/08-search-clear.spec.ts
+
+# نوع المعاملة: شحن المحفظة
+npx playwright test tests/specs/wallet/transactions/09-filter-type-topup.spec.ts
+
+# نوع المعاملة: خصم الحملات
+npx playwright test tests/specs/wallet/transactions/10-filter-type-campaign.spec.ts
+
+# فلتر نوع الحملة يظهر مع خصم الحملات بس (🐞 Bug)
+npx playwright test tests/specs/wallet/transactions/11-campaign-type-visibility.spec.ts
+
+# اختيارات تصفية الحالة (الحالات الأربعة)
+npx playwright test tests/specs/wallet/transactions/12-status-options.spec.ts
+
+# الحالة: ناجحة
+npx playwright test tests/specs/wallet/transactions/13-filter-status-success.spec.ts
+
+# الحالة: قيد المعالجة (ومش داخلة في الإجمالي)
+npx playwright test tests/specs/wallet/transactions/14-filter-status-pending.spec.ts
+
+# الفترة الزمنية: النهارده بس
+npx playwright test tests/specs/wallet/transactions/15-date-range-today.spec.ts
+
+# فترة فاضية ➜ "لا توجد معاملات مسجلة" + إجماليات صفر (🐞 Bug)
+npx playwright test tests/specs/wallet/transactions/16-date-range-empty.spec.ts
+
+# أيام المستقبل مقفولة في الكاليندر (🐞 Bug)
+npx playwright test tests/specs/wallet/transactions/17-future-date-disabled.spec.ts
+
+# كارت الشحن (كل البيانات)
+npx playwright test tests/specs/wallet/transactions/18-topup-card-fields.spec.ts
+
+# أكتر من فلتر مع بعض + مسح الكل
+npx playwright test tests/specs/wallet/transactions/19-combined-filters-clear-all.spec.ts
+```
+
+### 📣 الحملات اليدوية بالمحفظة
+
+```bash
+# الفولدر كله (ورا بعض)
+npm run test:wallet:manual
+
+# نافذة تأكيد التشغيل (الرصيد / المستلمين / السعر / التكلفة المتوقعة)
+npx playwright test tests/specs/wallet/manual-campaigns/01-confirm-dialog.spec.ts
+
+# التكلفة المتوقعة مع كل العملاء
+npx playwright test tests/specs/wallet/manual-campaigns/02-confirm-cost-all-recipients.spec.ts
+
+# إلغاء من نافذة التأكيد
+npx playwright test tests/specs/wallet/manual-campaigns/03-confirm-cancel.spec.ts
+
+# حفظ كمسودة ➜ مفيش خصم ولا كارد (بتعمل مسودة حقيقية وبتحذفها)
+npx playwright test tests/specs/wallet/manual-campaigns/04-save-draft-no-deduction.spec.ts
+
+# رصيد صفر ➜ نافذة رصيد غير كافٍ (🧪 رصيد محاكاة)
+npx playwright test tests/specs/wallet/manual-campaigns/05-insufficient-balance-dialog.spec.ts
+
+# رصيد 49.99 ➜ ممنوع البدء (🧪)
+npx playwright test tests/specs/wallet/manual-campaigns/06-balance-below-price.spec.ts
+
+# رصيد 50.00 = سعر رسالة ➜ مسموح (🧪)
+npx playwright test tests/specs/wallet/manual-campaigns/07-balance-equals-price.spec.ts
+
+# رصيد 50.00 مع أكتر من عميل ➜ مسموح (🧪 🐞 Bug)
+npx playwright test tests/specs/wallet/manual-campaigns/08-balance-one-message-many-recipients.spec.ts
+
+# رصيد غير كافٍ ➜ إلغاء (البيانات محفوظة) (🧪)
+npx playwright test tests/specs/wallet/manual-campaigns/09-insufficient-cancel.spec.ts
+
+# رصيد غير كافٍ ➜ حفظ كمسودة (🧪 – بتعمل مسودة حقيقية وبتحذفها)
+npx playwright test tests/specs/wallet/manual-campaigns/10-insufficient-save-draft.spec.ts
+
+# رصيد غير كافٍ ➜ شحن المحفظة (🧪)
+npx playwright test tests/specs/wallet/manual-campaigns/11-insufficient-top-up-redirect.spec.ts
+
+# رصيد غير كافٍ ➜ Auto-save للفورم من غير مسودة (🧪)
+npx playwright test tests/specs/wallet/manual-campaigns/12-insufficient-autosave.spec.ts
+
+# 💸 إرسال حقيقي لعميل واحد والخصم 50.00 ج.م (بيصرف فلوس – محتاج ALLOW_SPEND=1)
+$env:ALLOW_SPEND="1"; npx playwright test tests/specs/wallet/manual-campaigns/13-send-deducts-balance.spec.ts
+
+# 💳 رصيد غير كافٍ ➜ شحن المحفظة ➜ عملية شحن حقيقية (50 ج.م) لحد صفحة الدفع في Shopify (🧪 – مش بيدفع، بيسيب شحنة "قيد المعالجة")
+npx playwright test tests/specs/wallet/manual-campaigns/14-insufficient-top-up-payment.spec.ts
+```
+
+### ⚡ الحملات التلقائية بالمحفظة
+
+```bash
+# الفولدر كله (ورا بعض)
+npm run test:wallet:auto
+
+# نافذة تأكيد التشغيل (السعر / الرصيد / التنبيه)
+npx playwright test tests/specs/wallet/auto-campaigns/01-confirm-dialog.spec.ts
+
+# إلغاء من نافذة التأكيد
+npx playwright test tests/specs/wallet/auto-campaigns/02-confirm-cancel.spec.ts
+
+# رصيد صفر ➜ نافذة رصيد غير كافٍ (🧪)
+npx playwright test tests/specs/wallet/auto-campaigns/03-insufficient-balance-dialog.spec.ts
+
+# التفعيل مبيخصمش (تفعيل حقيقي – والحملة بتتوقف في الآخر)
+npx playwright test tests/specs/wallet/auto-campaigns/04-activate-no-deduction.spec.ts
+```
+
+> ⚠️ `13-send-deducts-balance` هو التيست الوحيد اللي بيصرف فلوس (50.00 ج.م كل رن)، ومن غير `ALLOW_SPEND=1` بيبقى **Skipped**. شيل المتغير بعدها: `Remove-Item Env:ALLOW_SPEND`.
+
+---
+
 ## 🚀 الأداء (JMeter)
 
 > محتاج Java و JMeter 5.6.3. الأوامر دي بتتكتب في **PowerShell** من فولدر المشروع. التفاصيل في `README.md`.
@@ -393,7 +660,11 @@ $env:ARABIC_RAW="1"; npx playwright test tests/specs/customers/uploadCustomers.s
 
 ## ☁️ تشغيل على GitHub Actions (CI/CD)
 
-الـ workflow يدوي بس. من GitHub: **Actions ← Playwright Tests ← Run workflow**، وفي خانة المسار اكتب المسار من الأوامر اللي فوق (من غير `npx playwright test`). سيبها فاضية لتشغيل الكل.
+- **لوحده:** مع كل push أو PR على `main` بيشتغل **Smoke** (`@smoke`).
+- **يدوي:** من GitHub: **Actions ← Playwright Tests ← Run workflow**، واختار **suite**:
+  `smoke` (الأساسيات) أو `regression` (كل التستات) أو `bugs` (البجز المعروفة بس).
+  وفي خانة المسار اكتب المسار من الأوامر اللي فوق (من غير `npx playwright test`)، أو سيبها فاضية.
+- رن واحد بس في نفس الوقت (الأكونتات مشتركة)، والتنضيف بيشتغل في آخر كل رن.
 
 | عايز تشغّل | اكتب في الخانة |
 |---|---|
@@ -417,11 +688,15 @@ $env:ARABIC_RAW="1"; npx playwright test tests/specs/customers/uploadCustomers.s
 | واتساب ودجت (تعديل المحتوى) | `tests/specs/whatsapp-widget/01-update-content.spec.ts` |
 | الإعدادات (تغيير كلمة السر كله) | `tests/specs/settings` |
 | تغيير كلمة السر (ناجح) | `tests/specs/settings/change-password/01-change-password.spec.ts` |
+| المحفظة كلها (أكونت المحفظة) | `tests/specs/wallet` |
+| سجل المعاملات | `tests/specs/wallet/transactions` |
+| الحملات بالمحفظة (يدوية) | `tests/specs/wallet/manual-campaigns` |
 | ملف معين | `tests/specs/customers/filters/04-campaign.spec.ts` |
 
 > على الـ CI الفايلات بتشتغل ورا بعض أصلًا (`workers: 1`)، فواتساب ودجت والإعدادات آمنين هناك.
 > ممكن تكتب أكتر من مسار بمسافة بينهم، مثال: `tests/specs/ads tests/specs/customers`
 > التقرير بيتحمّل من آخر الرن في Artifacts باسم `playwright-report`.
+> تستات المحفظة (وفيها جزء من الـ Smoke) محتاجة secrets أكونت المحفظة: `TEST_WALLET_EMAIL` و`TEST_WALLET_PASSWORD` و`TEST_WALLET_PHONE` – ومن غيرهم الرن بيقف من الأول. تيست الإرسال الحقيقي (`13-send-deducts-balance`) بيبقى Skipped على الـ CI. والرقم اللي الحملات اليدوية بتتبعت عليه: `TEST_WALLET_PHONE`.
 
 ---
 

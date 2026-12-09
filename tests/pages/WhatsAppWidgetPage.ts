@@ -2,6 +2,7 @@ import { expect, type Locator, type Page, type Response } from '@playwright/test
 import { BasePage } from './BasePage';
 import fs from 'fs';
 import path from 'path';
+import { BASE_URL } from '../utils/env';
 
 /** إعدادات الودجت زي ما الـ API بيرجّعها (GET /api/whatsapp-widget) */
 export interface SavedWidget {
@@ -38,7 +39,7 @@ export interface WidgetFormValues {
 
 export class WhatsAppWidgetPage extends BasePage {
     //============= variables =============
-    readonly url = 'https://demo.sallamaat.com/whatsapp-widget';
+    readonly url = `${BASE_URL}/whatsapp-widget`;
     readonly apiUrl = /\/api\/whatsapp-widget(\?|$)/;
     readonly successMessage = 'تم حفظ إعدادات ودجت واتساب بنجاح';
 

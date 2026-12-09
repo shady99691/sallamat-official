@@ -15,7 +15,7 @@ test.describe('Login', () => {
         await loginPage.expectLoginFormVisible();
     });
 
-    test('login with valid credentials', async () => {
+    test('login with valid credentials', { tag: '@smoke' }, async () => {
         await loginPage.login(testData.validUser.email, testData.validUser.password);
         await loginPage.expectLoggedIn();
     });

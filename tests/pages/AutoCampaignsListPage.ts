@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { CampaignsListPage } from './CampaignsListPage';
+import { BASE_URL } from '../utils/env';
 
 /** أعمدة جدول الحملات التلقائية (رقم الـ td – بيبدأ من 1) */
 export const AUTO_COLUMN = {
@@ -55,7 +56,7 @@ export type AutoCampaign = {
  */
 export class AutoCampaignsListPage extends CampaignsListPage {
 
-    static readonly URL = 'https://demo.sallamaat.com/automated-campaigns';
+    static readonly URL = `${BASE_URL}/automated-campaigns`;
 
     constructor(page: Page) {
         super(page, {
