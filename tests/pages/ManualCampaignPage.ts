@@ -84,13 +84,9 @@ export class ManualCampaignPage extends BasePage {
         return 'first available audience';
     }
 
-    // يختار القالب بالاسم (الافتراضي: DEFAULT_TEMPLATE_NAME) ويرجّع اسمه
-    async selectTemplate(
-        templateName: string = ManualCampaignPage.DEFAULT_TEMPLATE_NAME
-    ): Promise<string> {
-        // استنى الخطوة تتحمل (القوالب غالبًا بتيجي من API)
+    // استنى خطوة القوالب تتحمل (القوالب غالبًا بتيجي من API)
+    private async waitForTemplatesStep() {
         await this.page.waitForLoadState('networkidle').catch(() => { });
-
         try {
             // تأكد إن أزرار المعاينة ظهرت = إحنا فعلًا في خطوة القوالب
             await expect(this.templatePreviewButtons.first()).toBeVisible({ timeout: 20000 });
@@ -98,6 +94,31 @@ export class ManualCampaignPage extends BasePage {
             await this.page.screenshot({ path: 'debug-template-step.png', fullPage: true });
             throw e;
         }
+    }
+
+    // يختار قالب عشوائي من القوالب الظاهرة في الصفحة اللي بتفتح ويرجّع اسمه
+    async selectRandomTemplate(): Promise<string> {
+        await this.waitForTemplatesStep();
+
+        const count = await this.templateCards.count();
+        expect(count, 'No templates found in the templates step').toBeGreaterThan(0);
+
+        const index = Math.floor(Math.random() * count);
+        const card = this.templateCards.nth(index);
+        await card.scrollIntoViewIfNeeded();
+
+        const name = (await card.locator('h3').first().innerText()).trim();
+        console.log(`🎲 Random template ${index + 1}/${count}: ${name}`);
+
+        await card.locator('h3').first().click();
+        return name;
+    }
+
+    // يختار القالب بالاسم ويرجّع اسمه – لو مفيش اسم: يختار قالب عشوائي
+    async selectTemplate(templateName?: string): Promise<string> {
+        if (!templateName) return this.selectRandomTemplate();
+
+        await this.waitForTemplatesStep();
 
         // الكارت اللي عنوانه (h3) = اسم القالب بالظبط (مش مجرد جزء منه)
         const escaped = templateName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

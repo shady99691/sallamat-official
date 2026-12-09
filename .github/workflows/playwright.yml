@@ -42,10 +42,15 @@ jobs:
         VALID_PASSWORD: ${{ secrets.TEST_VALID_PASSWORD }}
         INVALID_EMAIL: ${{ secrets.TEST_INVALID_EMAIL }}
         INVALID_PASSWORD: ${{ secrets.TEST_INVALID_PASSWORD }}
+        # أكونت المحفظة (تستات tests/specs/wallet) – القالب اللي الحملات بتستخدمه ثابت MESSGAE + الرقم اللي الحملات اليدوية بتتبعت عليه (TEST_WALLET_PHONE)
+        WALLET_EMAIL: ${{ secrets.TEST_WALLET_EMAIL }}
+        WALLET_PASSWORD: ${{ secrets.TEST_WALLET_PASSWORD }}
+        WALLET_PHONE: ${{ secrets.TEST_WALLET_PHONE }}
       run: |
         node -e "require('fs').writeFileSync('tests/testdata/testdata.json', JSON.stringify({
           validUser: { email: process.env.VALID_EMAIL, password: process.env.VALID_PASSWORD },
-          invalidUser: { email: process.env.INVALID_EMAIL, password: process.env.INVALID_PASSWORD }
+          invalidUser: { email: process.env.INVALID_EMAIL, password: process.env.INVALID_PASSWORD },
+          walletUser: { email: process.env.WALLET_EMAIL, password: process.env.WALLET_PASSWORD, templateName: 'MESSGAE', recipientPhone: process.env.WALLET_PHONE }
         }))"
     - name: Run Playwright tests
       env:

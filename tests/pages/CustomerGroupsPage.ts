@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page, type Response } from '@playwright/test';
 import { BasePage } from './BasePage';
+import { BASE_URL } from '../utils/env';
 
 /** مجموعة زي ما بترجع من الـ API */
 export type CustomerGroup = {
@@ -21,7 +22,7 @@ export type CustomerGroup = {
  */
 export class CustomerGroupsPage extends BasePage {
 
-    static readonly URL = 'https://demo.sallamaat.com/customers';
+    static readonly URL = `${BASE_URL}/customers`;
     static readonly API = '/api/customer-groups';
 
     // ============= Locators =============

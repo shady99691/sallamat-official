@@ -1,9 +1,10 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { BasePage } from './BasePage';
+import { BASE_URL } from '../utils/env';
 
 export class LoginPage extends BasePage {
     //============= variables =============
-    readonly url = 'https://demo.sallamaat.com/auth?step=login';
+    readonly url = `${BASE_URL}/auth?step=login`;
 
     //============= locators ==============
     readonly emailInput: Locator;

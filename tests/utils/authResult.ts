@@ -1,3 +1,4 @@
+import { BASE_URL } from './env';
 export type Verdict = { ok: boolean; status: number; reason: string };
 
 const KNOWN_ERRORS: Record<string, { status: number; reason: string }> = {
@@ -24,7 +25,7 @@ export function interpretAuth(httpStatus: number, text: string): Verdict {
         return { ok: false, status: 500, reason: 'Response has no "url" field' };
     }
 
-    const error = new URL(body.url, 'https://demo.sallamaat.com').searchParams.get('error');
+    const error = new URL(body.url, BASE_URL).searchParams.get('error');
     if (error) {
         const known = KNOWN_ERRORS[error];
         return known

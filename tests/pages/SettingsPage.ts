@@ -1,9 +1,10 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { BasePage } from './BasePage';
+import { BASE_URL } from '../utils/env';
 
 export class SettingsPage extends BasePage {
     //============= variables =============
-    readonly url = 'https://demo.sallamaat.com/settings';
+    readonly url = `${BASE_URL}/settings`;
 
     //============= locators ==============
     readonly settingsTab: Locator;                  // الإعدادات (التاب اللي فوق)

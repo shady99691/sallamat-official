@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { CampaignsListPage } from './CampaignsListPage';
+import { BASE_URL } from '../utils/env';
 
 export type { FilterLabel } from './CampaignsListPage';
 
@@ -22,7 +23,7 @@ export const COLUMN = {
  */
 export class ManualCampaignsListPage extends CampaignsListPage {
 
-    static readonly URL = 'https://demo.sallamaat.com/manual-campaigns';
+    static readonly URL = `${BASE_URL}/manual-campaigns`;
 
     constructor(page: Page) {
         super(page, {
