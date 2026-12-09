@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page, type Response } from '@playwright/test';
 import { BasePage } from './BasePage';
 import { parseAmount, type WalletTransaction } from './WalletPage';
-import { BASE_URL } from '../utils/env';
+import { WALLET_BASE_URL } from '../utils/env';
 
 /** أسماء الفلاتر زي ما هي مكتوبة فوق كل فلتر في الصفحة */
 export type TxFilterLabel =
@@ -49,7 +49,7 @@ export type TxList = {
  */
 export class WalletTransactionsPage extends BasePage {
 
-    static readonly URL = `${BASE_URL}/wallet/transactions`;
+    static readonly URL = `${WALLET_BASE_URL}/wallet/transactions`;
     static readonly API = '/api/wallet/transactions';
 
     /** النصوص الموثقة في الـ PDF (UC-2) */

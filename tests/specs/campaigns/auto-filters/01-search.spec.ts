@@ -5,7 +5,7 @@ import { test, expect } from '../../../fixtures/campaignsList.fixture';
 // ============================================================
 test.describe('Auto Campaigns – Search', () => {
 
-    test('search by an existing campaign name shows only matching campaigns', async ({ autoList }) => {
+    test('search by an existing campaign name shows only matching campaigns', { tag: '@smoke' }, async ({ autoList }) => {
         // ناخد اسم أول حملة في الجدول ونبحث بجزء منه
         const [firstName] = await autoList.getNames();
         expect(firstName, 'Table has no campaigns to search for').toBeTruthy();

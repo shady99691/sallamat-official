@@ -7,6 +7,7 @@ import { WalletTopUpPage } from '../pages/WalletTopUpPage';
 import { WalletTransactionsPage } from '../pages/WalletTransactionsPage';
 import { WalletCampaignPage } from '../pages/WalletCampaignPage';
 import testData from '../testdata/testdata.json';
+import { WALLET_BASE_URL } from '../utils/env';
 
 /**
  * Fixture لتستات المحفظة (أكونت المحفظة – walletUser في testdata.json):
@@ -57,7 +58,7 @@ export const test = base.extend<Fixtures, { workerStorageState: string }>({
         fs.mkdirSync(path.dirname(file), { recursive: true });
 
         const page = await browser.newPage({ storageState: undefined });
-        const loginPage = new LoginPage(page);
+        const loginPage = new LoginPage(page, WALLET_BASE_URL);   // المحفظة على dev
         await loginPage.goto();
         await loginPage.login(walletUser.email, walletUser.password);
         await loginPage.expectLoggedIn();

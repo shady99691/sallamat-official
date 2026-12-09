@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page, type Response } from '@playwright/test';
 import { BasePage } from './BasePage';
-import { BASE_URL } from '../utils/env';
+import { WALLET_BASE_URL } from '../utils/env';
 
 /** معاملة زي ما بترجع من الـ API (/api/wallet/show و /api/wallet/transactions) */
 export type WalletTransaction = {
@@ -62,7 +62,7 @@ export function apiDateToUi(iso: string): string {
  */
 export class WalletPage extends BasePage {
 
-    static readonly URL = `${BASE_URL}/wallet`;
+    static readonly URL = `${WALLET_BASE_URL}/wallet`;
     static readonly API = '/api/wallet/show';
 
     /** حالات الشحن الأربعة اللي في الـ PDF – بالشكل اللي بيظهر في الصفحة */

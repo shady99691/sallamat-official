@@ -9,7 +9,7 @@ import { txListFrom } from '../../../pages/WalletTransactionsPage';
 // ============================================================
 test.describe('Wallet Transactions – Totals', () => {
 
-    test('totals match the API and the wallet page', async ({ transactions, page }) => {
+    test('totals match the API and the wallet page', { tag: '@smoke' }, async ({ transactions, page }) => {
         const list = await txListFrom(transactions.initialResponse!);
         const topups = await transactions.getTotal('إجمالي الشحن');
         const deductions = await transactions.getTotal('إجمالي الخصومات');

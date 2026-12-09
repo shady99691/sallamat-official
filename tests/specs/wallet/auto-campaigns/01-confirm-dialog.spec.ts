@@ -11,7 +11,7 @@ import { WalletCampaignPage } from '../../../pages/WalletCampaignPage';
 // ============================================================
 test.describe('Wallet Auto Campaign – Confirm dialog', () => {
 
-    test('confirm dialog shows the message price, balance and the warning', async ({ campaigns, page }) => {
+    test('confirm dialog shows the message price, balance and the warning', { tag: '@smoke' }, async ({ campaigns, page }) => {
         const blocked = await campaigns.blockRealCampaignSend();
         const wallet = await new WalletPage(page).open();
 

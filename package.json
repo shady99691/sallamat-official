@@ -5,6 +5,10 @@
   "main": "index.js",
   "scripts": {
     "test": "playwright test",
+    "test:smoke": "playwright test --grep @smoke --workers=1",
+    "test:regression": "playwright test",
+    "test:bugs": "playwright test --grep @bug",
+    "test:no-bugs": "playwright test --grep-invert @bug",
     "test:auth": "playwright test tests/specs/auth",
     "test:campaigns": "playwright test tests/specs/campaigns",
     "test:filters": "playwright test tests/specs/campaigns/manual-filters tests/specs/campaigns/auto-filters",

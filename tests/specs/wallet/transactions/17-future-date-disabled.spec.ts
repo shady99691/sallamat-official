@@ -9,7 +9,7 @@ import { isoDay } from '../../../utils/dates';
 // ============================================================
 test.describe('Wallet Transactions – Date range', () => {
 
-    test('future days cannot be selected in the period calendar', async ({ transactions }) => {
+    test('future days cannot be selected in the period calendar', { tag: '@bug' }, async ({ transactions }) => {
         test.info().annotations.push({ type: 'bug', description: 'Transactions period calendar allows future dates' });
 
         const tomorrow = isoDay(1);

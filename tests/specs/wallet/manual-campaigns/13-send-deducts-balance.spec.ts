@@ -15,7 +15,7 @@ import { WalletCampaignPage } from '../../../pages/WalletCampaignPage';
 // ============================================================
 test.describe('Wallet Manual Campaign – Real send', () => {
 
-    test('a sent message deducts the message price and creates one campaign card', async ({ campaigns, page }) => {
+    test('a sent message deducts the message price and creates one campaign card', { tag: '@spend' }, async ({ campaigns, page }) => {
         test.skip(process.env.ALLOW_SPEND !== '1', 'Spends real wallet balance (one message price) – run with ALLOW_SPEND=1');
         test.setTimeout(process.env.CI ? 600_000 : 0);
 

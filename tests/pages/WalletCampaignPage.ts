@@ -3,7 +3,7 @@ import { BasePage } from './BasePage';
 import { ManualCampaignPage } from './ManualCampaignPage';
 import { AutoCampaignPage } from './AutoCampaignPage';
 import { parseAmount } from './WalletPage';
-import { BASE_URL } from '../utils/env';
+import { WALLET_BASE_URL } from '../utils/env';
 
 /**
  * الحملات في أكونت المحفظة (الحملات بقت بفلوس – UC-3):
@@ -21,9 +21,9 @@ import { BASE_URL } from '../utils/env';
  */
 export class WalletCampaignPage extends BasePage {
 
-    static readonly MANUAL_URL = `${BASE_URL}/manual-campaigns`;
-    static readonly MANUAL_CREATE_URL = `${BASE_URL}/manual-campaigns/create-campaign`;
-    static readonly AUTO_URL = `${BASE_URL}/automated-campaigns`;
+    static readonly MANUAL_URL = `${WALLET_BASE_URL}/manual-campaigns`;
+    static readonly MANUAL_CREATE_URL = `${WALLET_BASE_URL}/manual-campaigns/create-campaign`;
+    static readonly AUTO_URL = `${WALLET_BASE_URL}/automated-campaigns`;
     static readonly CAMPAIGN_API = /\/api\/campaign(\?|$|\/)/;
 
     /** سعر الرسالة في أكونت المحفظة على dev (ج.م) – كل الأرقام في التستات بتتحسب منه */

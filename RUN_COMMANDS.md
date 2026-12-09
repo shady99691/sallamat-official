@@ -12,6 +12,64 @@ npx playwright test
 
 ---
 
+## 🏷️ Smoke / Regression / Bugs (Tags)
+
+| Tag | يعني إيه |
+|---|---|
+| `@smoke` | الأساسيات (10 تستات – حوالي دقيقتين): لوجين، بحث الحملات/العملاء/الإعلانات، المحفظة والشحن والسجل ونوافذ تأكيد الحملات. مفيش إرسال ولا داتا جديدة |
+| `@bug` | تستات البجز المعروفة – بتقع أحمر لحد ما البج يتصلح |
+| `@spend` | بيصرف فلوس حقيقية (Skipped من غير `ALLOW_SPEND=1`) |
+| `@payment` | بيبدأ عملية شحن حقيقية لحد صفحة Shopify (مش بيدفع) |
+
+```bash
+# Smoke (الأساسيات)
+npm run test:smoke
+
+# Regression (كل التستات)
+npm run test:regression
+
+# البجز المعروفة بس
+npm run test:bugs
+
+# كل التستات ما عدا البجز المعروفة
+npm run test:no-bugs
+
+# أي Tag مع أي فولدر
+npx playwright test tests/specs/wallet --grep @smoke
+```
+
+## 🌐 البيئات
+
+المشروع كله على **demo**، وفولدر المحفظة (`tests/specs/wallet`) بس على **dev** – الروابط في `tests/utils/env.ts`.
+
+```powershell
+# المشروع على بيئة تانية
+$env:BASE_URL="https://dev.sallamaat.com"; npx playwright test tests/specs/customers
+
+# المحفظة على بيئة تانية
+$env:WALLET_BASE_URL="https://demo.sallamaat.com"; npx playwright test tests/specs/wallet
+```
+
+## 🧹 تنضيف الداتا (لوحده في آخر كل رن)
+
+في آخر أي رن الـ `cleanupReporter` بيمسح داتا التستات من الأكونت اللي اتستخدم في الرن ده بس:
+مسودات الحملات اليدوية، والحملات التلقائية (بيوقفها ويمسحها)، ومجموعات العملاء.
+بيلمس بس الحاجات اللي اسمها بيبدأ بـ `Auto Campaign` / `AutoGroup` / `Auto Group` / `Wallet` / `Bug evidence` وفيه timestamp
+➜ أي داتا حقيقية على الأكونت مستحيل تتمسح. (القوالب والحملات اللي اتبعتت والشحنات المعلّقة مش بتتلمس)
+
+```powershell
+# يطبع اللي هيتمسح من غير ما يمسح
+$env:CLEANUP_DRY_RUN="1"; npx playwright test --grep @smoke
+
+# من غير تنضيف خالص
+$env:CLEANUP="0"; npx playwright test tests/specs/campaigns
+
+# رجّعهم زي ما كانوا
+Remove-Item Env:CLEANUP_DRY_RUN, Env:CLEANUP -ErrorAction SilentlyContinue
+```
+
+---
+
 ## 🔐 Auth
 
 ```bash
@@ -602,7 +660,11 @@ $env:ARABIC_RAW="1"; npx playwright test tests/specs/customers/uploadCustomers.s
 
 ## ☁️ تشغيل على GitHub Actions (CI/CD)
 
-الـ workflow يدوي بس. من GitHub: **Actions ← Playwright Tests ← Run workflow**، وفي خانة المسار اكتب المسار من الأوامر اللي فوق (من غير `npx playwright test`). سيبها فاضية لتشغيل الكل.
+- **لوحده:** مع كل push أو PR على `main` بيشتغل **Smoke** (`@smoke`).
+- **يدوي:** من GitHub: **Actions ← Playwright Tests ← Run workflow**، واختار **suite**:
+  `smoke` (الأساسيات) أو `regression` (كل التستات) أو `bugs` (البجز المعروفة بس).
+  وفي خانة المسار اكتب المسار من الأوامر اللي فوق (من غير `npx playwright test`)، أو سيبها فاضية.
+- رن واحد بس في نفس الوقت (الأكونتات مشتركة)، والتنضيف بيشتغل في آخر كل رن.
 
 | عايز تشغّل | اكتب في الخانة |
 |---|---|
@@ -626,11 +688,15 @@ $env:ARABIC_RAW="1"; npx playwright test tests/specs/customers/uploadCustomers.s
 | واتساب ودجت (تعديل المحتوى) | `tests/specs/whatsapp-widget/01-update-content.spec.ts` |
 | الإعدادات (تغيير كلمة السر كله) | `tests/specs/settings` |
 | تغيير كلمة السر (ناجح) | `tests/specs/settings/change-password/01-change-password.spec.ts` |
+| المحفظة كلها (أكونت المحفظة) | `tests/specs/wallet` |
+| سجل المعاملات | `tests/specs/wallet/transactions` |
+| الحملات بالمحفظة (يدوية) | `tests/specs/wallet/manual-campaigns` |
 | ملف معين | `tests/specs/customers/filters/04-campaign.spec.ts` |
 
 > على الـ CI الفايلات بتشتغل ورا بعض أصلًا (`workers: 1`)، فواتساب ودجت والإعدادات آمنين هناك.
 > ممكن تكتب أكتر من مسار بمسافة بينهم، مثال: `tests/specs/ads tests/specs/customers`
 > التقرير بيتحمّل من آخر الرن في Artifacts باسم `playwright-report`.
+> تستات المحفظة (وفيها جزء من الـ Smoke) محتاجة secrets أكونت المحفظة: `TEST_WALLET_EMAIL` و`TEST_WALLET_PASSWORD` و`TEST_WALLET_PHONE` – ومن غيرهم الرن بيقف من الأول. تيست الإرسال الحقيقي (`13-send-deducts-balance`) بيبقى Skipped على الـ CI. والرقم اللي الحملات اليدوية بتتبعت عليه: `TEST_WALLET_PHONE`.
 
 ---
 
@@ -640,7 +706,4 @@ $env:ARABIC_RAW="1"; npx playwright test tests/specs/customers/uploadCustomers.s
 npx playwright show-report
 ```
 //  asmaa_fadel@azzrk.com   هنا لو  هنشتغل  اتوميت كامبين 
-//123456789| المحفظة كلها (أكونت المحفظة) | `tests/specs/wallet` |
-| سجل المعاملات | `tests/specs/wallet/transactions` |
-| الحملات بالمحفظة (يدوية) | `tests/specs/wallet/manual-campaigns` |
-> تستات المحفظة محتاجة secrets أكونت المحفظة: `TEST_WALLET_EMAIL` و`TEST_WALLET_PASSWORD`. تيست الإرسال الحقيقي (`13-send-deducts-balance`) بيبقى Skipped على الـ CI. والرقم اللي الحملات اليدوية بتتبعت عليه: `TEST_WALLET_PHONE`.
+//123456789

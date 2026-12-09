@@ -8,7 +8,7 @@ import { test, expect } from '../../../fixtures/wallet.fixture';
 // ============================================================
 test.describe('Wallet Transactions – Campaign type filter', () => {
 
-    test('"نوع الحملة" appears only when the type is "خصم الحملات"', async ({ transactions }) => {
+    test('"نوع الحملة" appears only when the type is "خصم الحملات"', { tag: '@bug' }, async ({ transactions }) => {
         test.info().annotations.push({ type: 'bug', description: '"نوع الحملة" filter is always visible, not only for campaign deductions' });
 
         // نوع المعاملة = الكل ➜ مخفي

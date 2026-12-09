@@ -7,7 +7,7 @@ import { test, expect } from '../../../fixtures/wallet.fixture';
 // ============================================================
 test.describe('Wallet – Summary cards', () => {
 
-    test('the three cards match the wallet API', async ({ wallet }) => {
+    test('the three cards match the wallet API', { tag: '@smoke' }, async ({ wallet }) => {
         const info = wallet.info!;
 
         expect(await wallet.getCardAmount('الرصيد المتاح')).toBe(Number(info.available_balance));

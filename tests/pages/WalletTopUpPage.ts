@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { BasePage } from './BasePage';
-import { BASE_URL } from '../utils/env';
+import { WALLET_BASE_URL } from '../utils/env';
 
 /**
  * صفحة شحن المحفظة (/wallet/top-up):
@@ -14,7 +14,7 @@ import { BASE_URL } from '../utils/env';
  */
 export class WalletTopUpPage extends BasePage {
 
-    static readonly URL = `${BASE_URL}/wallet/top-up`;
+    static readonly URL = `${WALLET_BASE_URL}/wallet/top-up`;
     static readonly API = '/api/wallet/top-up';
 
     /** الرسايل الموثقة في الـ PDF (UC-1) */

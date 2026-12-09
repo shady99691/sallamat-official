@@ -11,7 +11,7 @@ import { WalletCampaignPage } from '../../../pages/WalletCampaignPage';
 // ============================================================
 test.describe('Wallet Manual Campaign – Confirm dialog', () => {
 
-    test('confirm dialog shows balance, recipients, price and estimated cost', async ({ campaigns, page }) => {
+    test('confirm dialog shows balance, recipients, price and estimated cost', { tag: '@smoke' }, async ({ campaigns, page }) => {
         const blocked = await campaigns.blockRealCampaignSend();
         const wallet = await new WalletPage(page).open();
 

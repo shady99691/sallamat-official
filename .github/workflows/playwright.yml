@@ -1,14 +1,31 @@
 name: Playwright Tests
 on:
-  # تشغيل يدوي بس: GitHub ← Actions ← Playwright Tests ← Run workflow
+  # Smoke لوحده مع كل push / PR على main
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  # تشغيل يدوي: GitHub ← Actions ← Playwright Tests ← Run workflow
   workflow_dispatch:
     inputs:
+      suite:
+        description: 'نوع الرن: smoke (الأساسيات) / regression (كل التستات) / bugs (تستات البجز المعروفة بس)'
+        type: choice
+        options: [smoke, regression, bugs]
+        default: smoke
       tests:
         description: 'مسار تيستات معين (اختياري) مثال: tests/specs/customers — سيبه فاضي لتشغيل الكل'
         required: false
         default: ''
+
+# رن واحد بس في نفس الوقت: الأكونتات مشتركة واللوجين الكتير بيتقفل مؤقتًا
+concurrency:
+  group: playwright-tests
+  cancel-in-progress: false
+
 jobs:
   test:
+    name: ${{ inputs.suite || 'smoke' }}
     timeout-minutes: 60
     runs-on: ubuntu-latest
     steps:
@@ -20,9 +37,12 @@ jobs:
         TEST_VALID_PASSWORD: ${{ secrets.TEST_VALID_PASSWORD }}
         TEST_INVALID_EMAIL: ${{ secrets.TEST_INVALID_EMAIL }}
         TEST_INVALID_PASSWORD: ${{ secrets.TEST_INVALID_PASSWORD }}
+        TEST_WALLET_EMAIL: ${{ secrets.TEST_WALLET_EMAIL }}
+        TEST_WALLET_PASSWORD: ${{ secrets.TEST_WALLET_PASSWORD }}
+        TEST_WALLET_PHONE: ${{ secrets.TEST_WALLET_PHONE }}
       run: |
         missing=0
-        for name in TEST_VALID_EMAIL TEST_VALID_PASSWORD TEST_INVALID_EMAIL TEST_INVALID_PASSWORD; do
+        for name in TEST_VALID_EMAIL TEST_VALID_PASSWORD TEST_INVALID_EMAIL TEST_INVALID_PASSWORD TEST_WALLET_EMAIL TEST_WALLET_PASSWORD TEST_WALLET_PHONE; do
           if [ -z "$(printenv "$name" | tr -d '[:space:]')" ]; then
             echo "::error title=Missing secret::Secret '$name' is missing or empty. Add it in Settings > Secrets and variables > Actions > Repository secrets."
             missing=1
@@ -42,7 +62,7 @@ jobs:
         VALID_PASSWORD: ${{ secrets.TEST_VALID_PASSWORD }}
         INVALID_EMAIL: ${{ secrets.TEST_INVALID_EMAIL }}
         INVALID_PASSWORD: ${{ secrets.TEST_INVALID_PASSWORD }}
-        # أكونت المحفظة (تستات tests/specs/wallet) – القالب اللي الحملات بتستخدمه ثابت MESSGAE + الرقم اللي الحملات اليدوية بتتبعت عليه (TEST_WALLET_PHONE)
+        # أكونت المحفظة (تستات tests/specs/wallet على dev) – القالب ثابت MESSGAE + الرقم اللي الحملات اليدوية بتتبعت عليه
         WALLET_EMAIL: ${{ secrets.TEST_WALLET_EMAIL }}
         WALLET_PASSWORD: ${{ secrets.TEST_WALLET_PASSWORD }}
         WALLET_PHONE: ${{ secrets.TEST_WALLET_PHONE }}
@@ -52,13 +72,23 @@ jobs:
           invalidUser: { email: process.env.INVALID_EMAIL, password: process.env.INVALID_PASSWORD },
           walletUser: { email: process.env.WALLET_EMAIL, password: process.env.WALLET_PASSWORD, templateName: 'MESSGAE', recipientPhone: process.env.WALLET_PHONE }
         }))"
-    - name: Run Playwright tests
+    # smoke ➜ --grep @smoke | bugs ➜ --grep @bug | regression ➜ كل التستات
+    # (في آخر الرن الـ cleanupReporter بيمسح داتا التستات لوحده)
+    - name: Run Playwright tests (${{ inputs.suite || 'smoke' }})
       env:
+        SUITE: ${{ inputs.suite || 'smoke' }}
         TESTS_PATH: ${{ inputs.tests }}
-      run: npx playwright test $TESTS_PATH
+      run: |
+        case "$SUITE" in
+          smoke) GREP="--grep @smoke" ;;
+          bugs)  GREP="--grep @bug" ;;
+          *)     GREP="" ;;
+        esac
+        echo "Suite: $SUITE  $GREP  $TESTS_PATH"
+        npx playwright test $TESTS_PATH $GREP
     - uses: actions/upload-artifact@v4
       if: ${{ !cancelled() }}
       with:
-        name: playwright-report
+        name: playwright-report-${{ inputs.suite || 'smoke' }}
         path: playwright-report/
         retention-days: 30

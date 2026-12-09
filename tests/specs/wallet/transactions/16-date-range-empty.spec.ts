@@ -13,7 +13,7 @@ import { previousMonthDays } from '../../../utils/dates';
 // ============================================================
 test.describe('Wallet Transactions – Date range', () => {
 
-    test('a period with no transactions shows "لا توجد معاملات مسجلة" and zero totals', async ({ transactions }) => {
+    test('a period with no transactions shows "لا توجد معاملات مسجلة" and zero totals', { tag: '@bug' }, async ({ transactions }) => {
         test.info().annotations.push({ type: 'bug', description: 'Empty period shows "لا توجد نتائج مطابقة" instead of "لا توجد معاملات مسجلة"' });
 
         const [from, to] = previousMonthDays(2, 3);

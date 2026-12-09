@@ -6,7 +6,7 @@ import { COLUMN } from '../../../pages/ManualCampaignsListPage';
 // ============================================================
 test.describe('Manual Campaigns – Search', () => {
 
-    test('search by an existing campaign name shows only matching campaigns', async ({ manualList }) => {
+    test('search by an existing campaign name shows only matching campaigns', { tag: '@smoke' }, async ({ manualList }) => {
         // ناخد اسم أول حملة في الجدول ونبحث بجزء منه
         const [firstName] = await manualList.getColumnValues(COLUMN.name);
         expect(firstName, 'Table has no campaigns to search for').toBeTruthy();

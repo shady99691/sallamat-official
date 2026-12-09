@@ -20,7 +20,7 @@ import { WalletCampaignPage } from '../../../pages/WalletCampaignPage';
 test.describe('Wallet Manual Campaign – Insufficient balance', () => {
     test.use({ allowRealTopUp: true });
 
-    test('top-up from the insufficient balance dialog starts a real payment', async ({ campaigns, page }) => {
+    test('top-up from the insufficient balance dialog starts a real payment', { tag: '@payment' }, async ({ campaigns, page }) => {
         const amount = WalletCampaignPage.MESSAGE_PRICE;
         const blocked = await campaigns.blockRealCampaignSend();
         const startedAt = Date.now() - 60_000;   // هامش دقيقة لفرق الساعة مع السيرفر

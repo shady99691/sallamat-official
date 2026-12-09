@@ -2,7 +2,7 @@
  * طباعة الـ API calls في التيرمنال بشكل مختصر زي تابات الـ DevTools:
  *
  *   ━━━ ✅ GET 200 OK · 312 ms ━━━
- *   https://api.dev.sallamaat.com/api/campaign?...
+ *   https://api.demo.sallamaat.com/api/campaign?...
  *   ▸ Payload   ➜ الـ query params أو الـ request body
  *   ▸ Response  ➜ الـ JSON نفسه (بيتقص لو طويل)
  *

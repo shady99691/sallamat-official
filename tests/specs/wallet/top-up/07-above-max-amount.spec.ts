@@ -10,7 +10,7 @@ import { WalletTopUpPage } from '../../../pages/WalletTopUpPage';
 // ============================================================
 test.describe('Wallet Top-up – Limits', () => {
 
-    test('an amount above the maximum top-up limit is rejected', async ({ topUp, blockedTopUps }) => {
+    test('an amount above the maximum top-up limit is rejected', { tag: '@bug' }, async ({ topUp, blockedTopUps }) => {
         test.info().annotations.push({ type: 'bug', description: 'Top-up accepts 999,999,999 EGP – no min/max limits are enforced' });
 
         await topUp.enterAmount('999999999');

@@ -1,8 +1,14 @@
 /**
- * رابط البيئة اللي التستات بتشتغل عليها – مكان واحد بس لكل المشروع.
+ * روابط البيئات – مكان واحد بس لكل المشروع.
  *
- * الافتراضي: بيئة الـ dev  ➜  https://dev.sallamaat.com  (الـ API: https://api.dev.sallamaat.com)
+ * BASE_URL         ➜ المشروع كله (الحساب القديم validUser)        الافتراضي: demo
+ * WALLET_BASE_URL  ➜ فولدر المحفظة بس tests/specs/wallet (walletUser) الافتراضي: dev
+ *
  * للتشغيل على بيئة تانية من غير ما تغيّر الكود:
- *     $env:BASE_URL="https://demo.sallamaat.com"; npx playwright test ...
+ *     $env:BASE_URL="https://dev.sallamaat.com"; npx playwright test ...
+ *     $env:WALLET_BASE_URL="https://demo.sallamaat.com"; npx playwright test tests/specs/wallet
  */
-export const BASE_URL = (process.env.BASE_URL || 'https://dev.sallamaat.com').replace(/\/+$/, '');
+const clean = (url: string) => url.replace(/\/+$/, '');
+
+export const BASE_URL = clean(process.env.BASE_URL || 'https://demo.sallamaat.com');
+export const WALLET_BASE_URL = clean(process.env.WALLET_BASE_URL || 'https://dev.sallamaat.com');

@@ -6,7 +6,7 @@ import { test, expect } from '../../../fixtures/wallet.fixture';
 // ============================================================
 test.describe('Wallet Top-up – Summary', () => {
 
-    test('summary shows the same amount, EGP currency and the balance to be added', async ({ topUp }) => {
+    test('summary shows the same amount, EGP currency and the balance to be added', { tag: '@smoke' }, async ({ topUp }) => {
         await topUp.enterAmount('250');
         await topUp.expectAccepted();
 

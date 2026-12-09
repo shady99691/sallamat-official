@@ -14,7 +14,7 @@ const ONE_MESSAGE = WalletCampaignPage.MESSAGE_PRICE.toFixed(2);
 // ============================================================
 test.describe('Wallet Manual Campaign – Balance boundary', () => {
 
-    test('balance for one message is enough to start a multi-recipient campaign', async ({ campaigns }) => {
+    test('balance for one message is enough to start a multi-recipient campaign', { tag: '@bug' }, async ({ campaigns }) => {
         test.info().annotations.push({ type: 'bug', description: 'Start is blocked when balance < total estimated cost; the PDF requires only one message price' });
 
         await campaigns.blockRealCampaignSend();
