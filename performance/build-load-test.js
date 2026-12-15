@@ -117,6 +117,12 @@ const sampler = ({ name, urlPath, method = 'GET', body, children = '' }) => `   
           </HTTPSamplerProxy>
 ${children ? `          <hashTree>\n${children}\n          </hashTree>` : '          <hashTree/>'}`;
 
+// SLA اختياري: أي طلب أبطأ من sla ملي ثانية يتحسب خطأ (0 = مقفول). في الـ stress ده بيخلي الاختبار يقف لما السيستم يبطّأ مش بس لما يقع
+const slaAssertion = `          <DurationAssertion guiclass="DurationAssertionGui" testclass="DurationAssertion" testname="SLA (ms)">
+            <stringProp name="DurationAssertion.duration">\${__P(sla,0)}</stringProp>
+          </DurationAssertion>
+          <hashTree/>`;
+
 // ============= الـ endpoints (للـ load والـ stress) =============
 function buildRequests() {
     // طلبات مش مناسبة للحمل (تصدير ملفات، خروج، أي حاجة ممكن تبعت رسائل)
@@ -182,12 +188,13 @@ ${loginSamplers}
         <GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="Pages"/>
         <hashTree>
 ${apiConfig}
+${slaAssertion}
 ${requests}
         </hashTree>`;
         write('sallamat-load.jmx', 'Sallamat - Load (multiple accounts)', [userGroup({ ...timing, body: login })]);
         console.log(`Multiple accounts mode: ${accounts} accounts, each user logs in once`);
     } else {
-        write('sallamat-load.jmx', 'Sallamat - Load / Stress', [setupGroup, userGroup({ ...timing, body: `${sharedTokenConfig}\n${requests}` })]);
+        write('sallamat-load.jmx', 'Sallamat - Load / Stress', [setupGroup, userGroup({ ...timing, body: `${sharedTokenConfig}\n${slaAssertion}\n${requests}` })]);
     }
     console.log(`sallamat-load.jmx built with ${endpoints.length} endpoints`);
     if (skipped.length) console.log(`Skipped (not safe under load):\n  ${skipped.join('\n  ')}`);
@@ -295,7 +302,7 @@ synchronized (props) {
             rampup: '${__P(rampup,10)}',
             loops: -1,
             duration: String((steps - i + 1) * stepSeconds),
-            body: `${sharedTokenConfig}\n${guard}\n${requests}`,
+            body: `${sharedTokenConfig}\n${slaAssertion}\n${guard}\n${requests}`,
         })
             .replace('testname="Users"', `testname="Step ${i}"`)
             .replace('<stringProp name="ThreadGroup.duration">', `<stringProp name="ThreadGroup.delay">${(i - 1) * stepSeconds}</stringProp>\n        <stringProp name="ThreadGroup.duration">`);
