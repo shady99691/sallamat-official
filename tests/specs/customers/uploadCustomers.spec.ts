@@ -58,8 +58,7 @@ test.describe('Customers – Manual Excel Upload', () => {
 
         console.log('\n📄 Excel headers:', headers);
         const males = customers.filter((c) => c.gender === GENDERS[0]).length;
-        const spellings = [...new Set(customers.filter((c) => c.gender !== GENDERS[0]).map((c) => c.gender))];
-        console.log(`📝 Data written to Excel: ${customers.length} customers (ذكر ${males} · انثي ${customers.length - males}: ${spellings.join(' / ')})`);
+        console.log(`📝 Data written to Excel: ${customers.length} customers (ذكر ${males} · انثي ${customers.length - males})`);
         console.table(rows);
 
         // 4) رفع الملف ➜ تأكيد
@@ -88,13 +87,11 @@ test.describe('Customers – Manual Excel Upload', () => {
 
         expect(found.length, 'No uploaded customer found by search').toBeGreaterThan(0);
         // الـ API بيرجّع first_name / last_name ➜ بنطابق بالإيميل (فريد وفيه الـ stamp والنوع)
-        // أي بنت مهما كان شكل كتابة النوع في الإكسل ➜ المتوقع تتحفظ "انثي"
-        const expected = new Map(customers.map((c) => [c.email.toLowerCase(), c.gender === GENDERS[0] ? GENDERS[0] : GENDERS[1]]));
+        const expected = new Map(customers.map((c) => [c.email.toLowerCase(), c.gender ?? '']));
         for (const c of found) {
             const email = (c.email ?? '').toLowerCase();
             expect(expected.has(email), `Unexpected customer #${c.id} (${email})`).toBe(true);
-            const written = customers.find((x) => x.email.toLowerCase() === email)?.gender;
-            expect(normalizeArabic(c.gender ?? ''), `Gender of ${email} (written in Excel as "${written}")`).toBe(normalizeArabic(expected.get(email)!));
+            expect(normalizeArabic(c.gender ?? ''), `Gender of ${email}`).toBe(normalizeArabic(expected.get(email)!));
         }
         await list.printTable(`Uploaded customers (${stamp})`);
     });
