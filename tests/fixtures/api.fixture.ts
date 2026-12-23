@@ -411,7 +411,8 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
 
     apiToken: [async ({}, use) => {
         await use(await getApiToken());
-    }, { scope: 'worker' }],
+        // timeout أطول من العادي: الـ login ممكن يستنى الـ throttling (429) كذا دقيقة
+    }, { scope: 'worker', timeout: 420_000 }],
 
     api: async ({ request, apiToken }, use) => {
         const api = new SallamatApi(request, apiToken);
