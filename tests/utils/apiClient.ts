@@ -47,8 +47,11 @@ async function login(ctx: APIRequestContext): Promise<string> {
     const body = await res.json().catch(() => null);
     const token = body?.data?.token as string | undefined;
     if (!res.ok() || !token) {
-        throw new Error(`API login failed [${res.status()}]: ${body?.msg ?? 'no token'} ` +
-            '(لو الباسورد صح فده غالبًا throttling – استنى دقيقة)');
+        // 422 = بيانات الدخول نفسها مرفوضة، 429 = throttling ➜ كل واحدة ليها حل مختلف
+        const hint = res.status() === 429 ? 'throttling – استنى دقيقة وشغّل تاني'
+            : res.status() === 422 ? 'الإيميل أو الباسورد مرفوضين – راجع testdata.json (وفي الـ CI: الـ secrets TEST_VALID_EMAIL / TEST_VALID_PASSWORD)'
+            : 'رد غير متوقع من السيرفر';
+        throw new Error(`API login failed [${res.status()}]: ${body?.msg ?? 'no token'} (${hint})`);
     }
     return token;
 }
