@@ -34,24 +34,9 @@ const SA_MOBILE_PREFIXES = ['50', '53', '54', '55', '56', '58', '59'];
 // نفس القيم اللي في الـ dropdown بتاع عمود "النوع" في القالب (بالظبط: "انثي" بالياء)
 export const GENDERS = ['ذكر', 'انثي'] as const;
 
-// كل أشكال كتابة "انثي" المحتملة – كل عميلة بتاخد شكل بالدور (20 عميل = 10 بنات = كل شكل مرة)
-export const FEMALE_SPELLINGS = [
-    'انثى',     // من غير همزة، ى
-    'أنثى',     // همزة فوق الألف، ى
-    'انثي',     // من غير همزة، ي بنقط
-    'أنثي',     // همزة فوق، ي بنقط
-    'إنثى',     // همزة تحت الألف، ى
-    'إنثي',     // همزة تحت، ي بنقط
-    'آنثى',     // ألف بمدّة
-    'انثا',     // آخرها ألف (غلطة كتابة شائعة)
-    'أنثا',     // همزة فوق + آخرها ألف
-    'أُنْثَى',   // بالتشكيل
-] as const;
-
 /**
  * بيولّد عملاء بأرقام موبايل سعودية صحيحة ومختلفة كل رن.
  * نصهم "ذكر" ونصهم "انثي" (لو العدد فردي ➜ الذكور أكتر بواحد).
- * الإناث بأشكال كتابة مختلفة بالدور: FEMALE_SPELLINGS.
  * الاسم فيه الـ stamp ونوعه: Auto Customer 123456_M01 / Auto Customer 123456_F01
  * ➜ البحث بالـ stamp بيجيب عملاء الرن ده بس.
  */
@@ -77,8 +62,7 @@ export function generateCustomers(count = 20, stamp = Date.now().toString().slic
             localPhone,
             countryCode: '966',
             email: `auto.customer.${stamp}.${tag.toLowerCase()}@example.com`,
-            // ذكر / انثي بأشكال كتابة مختلفة (انثي، أنثى، انثى ...)
-            gender: male ? GENDERS[0] : FEMALE_SPELLINGS[(i - males) % FEMALE_SPELLINGS.length],
+            gender: male ? GENDERS[0] : GENDERS[1],
         };
     });
 }
