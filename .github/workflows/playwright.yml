@@ -5,9 +5,9 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
-  # Regression كامل كل ليلة الساعة 2 بالليل بتوقيت القاهرة (00:00 UTC)
-  schedule:
-    - cron: '0 0 * * *'
+  # الـ Regression الليلي متوقف. لترجيعه (كل ليلة 2 بالليل بتوقيت القاهرة = 00:00 UTC) شيل الـ # من السطرين دول:
+  # schedule:
+  #   - cron: '0 0 * * *'
   # تشغيل يدوي: GitHub ← Actions ← Playwright Tests ← Run workflow
   workflow_dispatch:
     inputs:

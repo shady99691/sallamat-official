@@ -45,7 +45,7 @@ npx playwright test tests/specs/wallet --grep @smoke
 
 **لوحده:** الـ smoke بيشتغل مع كل push أو PR على `main`.
 
-**كل ليلة:** الـ regression (كل التستات) بيشتغل لوحده الساعة 2 بالليل بتوقيت القاهرة.
+**الرن الليلي متوقف:** الـ regression (كل التستات) بيشتغل يدوي بس من Actions ← Run workflow.
 
 **يدوي من الموقع:** GitHub ➜ **Actions** ➜ **Playwright Tests** ➜ **Run workflow** ➜ اختار ➜ **Run workflow**
 
@@ -1133,7 +1133,7 @@ $env:ARABIC_RAW="1"; npx playwright test tests/specs/customers/uploadCustomers.s
 ## ☁️ تشغيل على GitHub Actions (CI/CD)
 
 - **لوحده:** مع كل push أو PR على `main` بيشتغل **Smoke** (`@smoke`).
-- **كل ليلة:** الساعة 2 بالليل (القاهرة) بيشتغل **Regression** كامل.
+- **كل ليلة:** الـ Regression الليلي **متوقف**، بيشتغل يدوي بس (لترجيعه: سطرين `schedule` في `.github/workflows/playwright.yml`).
 - **يدوي:** من GitHub: **Actions ← Playwright Tests ← Run workflow**، واختار **suite**:
   `smoke` (الأساسيات) أو `regression` (كل التستات) أو `bugs` (البجز المعروفة بس).
   وفي خانة المسار اكتب المسار من الأوامر اللي فوق (من غير `npx playwright test`)، أو سيبها فاضية.
