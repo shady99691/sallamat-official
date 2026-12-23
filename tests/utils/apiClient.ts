@@ -31,18 +31,19 @@ function toQuery(params?: Query): string {
 }
 
 async function isTokenValid(ctx: APIRequestContext, token: string): Promise<boolean> {
-    const res = await ctx.get(`${API_URL}/auth/merchant/show`, {
+    const res = await sendWithThrottleWait('Token check', () => ctx.get(`${API_URL}/auth/merchant/show`, {
         headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
-    }).catch(() => null);
-    return !!res?.ok();
+    }), { extendTestTimeout: false }).catch(() => null);
+    // 429 مش معناه إن الـ token بايظ ➜ نكمّل بيه بدل login جديد يزوّد الـ throttling
+    return !!res && (res.ok() || res.status() === 429);
 }
 
 async function login(ctx: APIRequestContext): Promise<string> {
     const { email, password } = testData.validUser;
-    const res = await ctx.post(`${API_URL}/auth/merchant/login`, {
+    const res = await sendWithThrottleWait('API login', () => ctx.post(`${API_URL}/auth/merchant/login`, {
         headers: { Accept: 'application/json' },
         data: { email, password },
-    });
+    }), { extendTestTimeout: false });
     const body = await res.json().catch(() => null);
     const token = body?.data?.token as string | undefined;
     if (!res.ok() || !token) {
@@ -58,15 +59,22 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * 429 Too Many Requests (الـ throttle: login والباسورد حوالي 3 في الدقيقة)
  * ➜ نستنى المدة اللي السيرفر قالها (Retry-After) ونبعت تاني، بدل ما التيست يقع على حاجة مش بج.
  * وقت التيست بيزيد بنفس مدة الانتظار عشان ميعملش timeout.
+ * (extendTestTimeout: false ➜ للـ login، لأن fixture الـ apiToken ليها timeout خاص بيها كافي للانتظار)
  */
 const MAX_429_RETRIES = 2;
-async function sendWithThrottleWait(label: string, send: () => Promise<APIResponse>): Promise<APIResponse> {
+async function sendWithThrottleWait(
+    label: string,
+    send: () => Promise<APIResponse>,
+    { extendTestTimeout = true } = {},
+): Promise<APIResponse> {
     for (let attempt = 0; ; attempt++) {
         const res = await send();
         if (res.status() !== 429 || attempt >= MAX_429_RETRIES) return res;
         const retryAfter = Number(res.headers()['retry-after']);
         const waitMs = Math.min(Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : 20_000, 65_000) + 1_000;
-        try { const info = test.info(); info.setTimeout(info.timeout + waitMs); } catch { /* مش جوه تيست */ }
+        if (extendTestTimeout) {
+            try { const info = test.info(); info.setTimeout(info.timeout + waitMs); } catch { /* مش جوه تيست */ }
+        }
         console.log(`⏳ ${label}: 429 Too Many Requests ➜ waiting ${Math.round(waitMs / 1000)}s then retrying (${attempt + 1}/${MAX_429_RETRIES})`);
         await sleep(waitMs);
     }
@@ -77,7 +85,7 @@ export async function getApiToken(): Promise<string> {
     fs.mkdirSync(path.dirname(TOKEN_FILE), { recursive: true });
     const ctx = await pwRequest.newContext();
     try {
-        for (let attempt = 0; attempt < 120; attempt++) {
+        for (let attempt = 0; attempt < 400; attempt++) {
             const cached = fs.existsSync(TOKEN_FILE) ? JSON.parse(fs.readFileSync(TOKEN_FILE, 'utf8')) : null;
             if (cached?.apiUrl === API_URL && cached?.email === testData.validUser.email && cached?.token
                 && await isTokenValid(ctx, cached.token)) {
@@ -88,9 +96,9 @@ export async function getApiToken(): Promise<string> {
             let fd: number | null = null;
             try { fd = fs.openSync(LOCK_FILE, 'wx'); } catch { /* حد تاني بيعمل login */ }
             if (fd === null) {
-                // lock قديم (رن اتقفل في النص) ➜ نشيله
+                // lock قديم (رن اتقفل في النص) ➜ نشيله (150s: أطول من أقصى انتظار للـ login مع الـ 429)
                 const lock = fs.statSync(LOCK_FILE, { throwIfNoEntry: false });
-                if (lock && Date.now() - lock.mtimeMs > 60_000) fs.rmSync(LOCK_FILE, { force: true });
+                if (lock && Date.now() - lock.mtimeMs > 150_000) fs.rmSync(LOCK_FILE, { force: true });
                 await sleep(500);
                 continue;
             }
