@@ -214,7 +214,7 @@ npm run test:api:groups
 npx playwright test tests/specs/api/customer-groups/01-list-groups.spec.ts
 npx playwright test tests/specs/api/customer-groups/02-create-group.spec.ts
 npx playwright test tests/specs/api/customer-groups/03-create-empty-name.spec.ts
- npx playwright test tests/specs/api/customer-groups/05-create-with-customers.spec.ts
+npx playwright test tests/specs/api/customer-groups/05-create-with-customers.spec.ts
 npx playwright test tests/specs/api/customer-groups/06-rename-group.spec.ts
 npx playwright test tests/specs/api/customer-groups/07-filter-name-with-space.spec.ts
 npx playwright test tests/specs/api/customer-groups/08-add-remove-customers.spec.ts
@@ -382,6 +382,7 @@ npx playwright test tests/specs/api/auth/14-forget-password-invalid-email.spec.t
 npx playwright test tests/specs/api/auth/15-reset-password-invalid-key.spec.ts
 npx playwright test tests/specs/api/auth/16-no-token.spec.ts
 npx playwright test tests/specs/api/auth/17-error-hides-stack-trace.spec.ts
+npx playwright test tests/specs/api/auth/18-whatsapp-status-matches-connection.spec.ts
 
 # سجل العميل (الداشبورد، pagination، تغيير النوع، عميل مش موجود/بتاع تاجر تاني) – قراءة بس
 npm run test:api:logs
@@ -452,6 +453,7 @@ npx playwright test tests/specs/api/unsubscribe-settings/11-no-token.spec.ts
 > - `statistics/03-whatsapp` – بيرجّع 200 و `data.error = "Invalid x-api-key."`.
 > - `auth/10-update-success-message` – تعديل البروفايل بيرجّع رسالة "تم تحديث حالة الحماية بنجاح.".
 > - `auth/17-error-hides-stack-trace` – رسايل الأخطاء (405/429) فيها exception ومسارات السيرفر والـ trace كامل (debug شغال).
+> - `auth/18-whatsapp-status-matches-connection` – `/auth/merchant/show` بيرجّع الواتساب "غير متصل" ورقم null وهو متصل على القناة الرسمية.
 > - `unsubscribe-settings/10-toggle-incomplete-settings` – التوجل بيفعّل الإعدادات من غير كلمة مفتاحية ولا رسالة تأكيد (الـ POST بيرفضها).
 > - `campaigns/19-delete-missing` – `DELETE /campaign/{id}` لحملة مش موجودة بيرجّع 500 "لا يمكن حذف هذه الحملة." بدل 404.
 > - `campaign-categories/07-bulk-delete` – المسح الجماعي بيرجّع 200 والتصنيف بيرجّع 404، بس الليست بيفضل يعرضه فترة بعد المسح (cache مش بيتمسح مع الـ bulk).

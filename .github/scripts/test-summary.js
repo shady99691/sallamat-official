@@ -23,6 +23,39 @@ const outputOf = (results) => results.map((r, i) => {
   return text && (results.length > 1 ? `── Attempt ${i + 1} ──\n${text}` : text);
 }).filter(Boolean).join('\n\n');
 
+// الـ Expected / Actual من رسالة الـ error (آخر محاولة) – سطر لكل check وقع
+const MAX_VALUE = 300;
+const cut = (text) => (text.length > MAX_VALUE ? `${text.slice(0, MAX_VALUE)}…` : text);
+const checksOf = (results) => {
+  const last = results[results.length - 1] || {};
+  const errors = last.errors?.length ? last.errors : [last.error].filter(Boolean);
+  return errors.map((e) => {
+    const all = (e.message || e.value || '').replace(ANSI, '').split('\n');
+    // من غير سطور الكود والـ stack اللي بعد الرسالة
+    const end = all.findIndex((l) => /^\s*>?\s*\d+ \|/.test(l) || /^\s+at .+:\d+:\d+\)?$/.test(l));
+    const lines = end > 0 ? all.slice(0, end) : all;
+    const check = lines[0].replace(/^Error: /, '').trim();
+    // "Expected pattern: not /x/" ➜ "not /x/" (pattern) | القيمة ممكن تبقى على كذا سطر
+    const pick = (word) => {
+      const start = lines.findIndex((l) => new RegExp(`^${word}[^:]*:`).test(l));
+      if (start === -1) return '';
+      const [, kind, first] = lines[start].match(/^\w+([^:]*):\s*(.*)$/);
+      const rest = [];
+      for (const l of lines.slice(start + 1)) {
+        if (!l.trim() || /^(Expected|Received|Timeout|Locator|Call log)\b/.test(l)) break;
+        rest.push(l.trim());
+      }
+      const value = cut([first, ...rest].join(' ').trim());
+      return kind.trim() && !/^(string|value)$/.test(kind.trim()) ? `${value} (${kind.trim()})` : value;
+    };
+    const expected = pick('Expected');
+    const actual = pick('Received');
+    // مفيش Expected / Received (diff أو timeout) ➜ نعرض رسالة الـ error نفسها
+    const detail = lines.slice(1).map((l) => l.trim()).filter((l) => l && !/^expect\(/.test(l)).join(' ');
+    return { check, expected: expected || '-', actual: actual || cut(detail || check) || '-' };
+  });
+};
+
 // كل التستات مقسّمة حسب النتيجة (failed = وقع حتى بعد الـ retries، flaky = وقع وبعدين نجح في retry)
 const byStatus = { unexpected: [], flaky: [], expected: [], skipped: [] };
 const walk = (suite, titles = []) => {
@@ -34,6 +67,7 @@ const walk = (suite, titles = []) => {
       (byStatus[t.status] || byStatus.expected).push({
         file: spec.file, title: [...path.slice(1), spec.title].join(' › '), project: t.projectName, bug, ms,
         output: outputOf(t.results || []),
+        checks: checksOf(t.results || []),
       });
     }
   }
@@ -74,6 +108,16 @@ const lines = [
 if (failed.length) {
   const bugs = failed.filter((f) => f.bug).length;
   lines.push(`**❌ Failed tests** (${failed.length}${bugs ? `, ${bugs} of them known bugs 🐞` : ''}):`, '', ...table(failed), '');
+
+  // 🔍 المطلوب مقابل اللي رجع فعلًا، عشان المراجعة تبقى من غير ما تقرا الـ Response
+  const MAX_ROWS = 100;
+  const cell = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\|/g, '&#124;').replace(/\s+/g, ' ');
+  const rows = failed.flatMap((t) => t.checks.map((c) =>
+    `| ${t.bug ? '🐞 ' : ''}${cell(t.title)} | ${cell(c.check)} | <code>${cell(c.expected)}</code> | <code>${cell(c.actual)}</code> |`));
+  if (rows.length) {
+    lines.push('**🔍 Expected vs Actual:**', '', '| Test | Failed check | ✅ Expected | ❌ Actual |', '|---|---|---|---|', ...rows.slice(0, MAX_ROWS), '');
+    if (rows.length > MAX_ROWS) lines.push(`_… ${rows.length - MAX_ROWS} more – see the full report._`, '');
+  }
 }
 lines.push(
   ...collapsible('⚠️ Flaky tests – failed first, passed on retry', byStatus.flaky),
