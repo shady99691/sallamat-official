@@ -79,11 +79,18 @@ export class CustomersPage extends BasePage {
         console.log(`⬆️  Uploaded file: ${absolutePath}`);
     }
 
-    /** تأكيد */
+    /** تأكيد ➜ بيستنى رد الـ API بتاع الرفع (لو الصفحة اتنقلت قبله الرفع بيتلغي) */
     async confirm() {
         await expect(this.confirmButton).toBeEnabled({ timeout: 15000 });
-        await this.confirmButton.click();
-        await this.page.waitForLoadState('networkidle').catch(() => {});
+        const [response] = await Promise.all([
+            this.page.waitForResponse(
+                (res) => res.url().includes('/api/import-customers') && res.request().method() === 'POST',
+                { timeout: 60000 },
+            ),
+            this.confirmButton.click(),
+        ]);
+        const message = (await response.json().catch(() => null))?.message ?? "";
+        expect(response.ok(), `Import customers API returned ${response.status()}: ${message}`).toBe(true);
     }
 
     // ============= Assertions =============

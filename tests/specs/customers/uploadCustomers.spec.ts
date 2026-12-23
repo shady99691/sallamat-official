@@ -3,7 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { LoginPage } from '../../pages/LoginPage';
 import { CustomersPage } from '../../pages/CustomersPage';
-import { CustomersListPage, customersFrom, normalizeArabic } from '../../pages/CustomersListPage';
+import { CustomersListPage, type Customer, customersFrom, normalizeArabic } from '../../pages/CustomersListPage';
 import { fillCustomersTemplate, generateCustomers, GENDERS } from '../../utils/excelHelper';
 import testData from '../../testdata/testdata.json';
 
@@ -68,15 +68,24 @@ test.describe('Customers – Manual Excel Upload', () => {
 
         // 5) البحث بالـ stamp ➜ عملاء الرن ده بس. الجدول بيعرض 15 في الصفحة،
         //    فالعدد الكلي من الـ API والنوع بيتشيك على اللي رجعوا
+        //    السيستم ممكن ياخد وقت يعالج الملف ➜ بنفتح الصفحة ونبحث تاني لحد ما كلهم يظهروا (90 ثانية)
         const list = new CustomersListPage(page);
-        await list.open();
-        const res = await list.search(stamp);
-        expect(res.status()).toBe(200);
-        const body = await res.json();
-        const total = body?.data?.total ?? body?.meta?.total;
-        if (total !== undefined) expect(Number(total), 'Uploaded customers count').toBe(customers.length);
+        let found: Customer[] = [];
+        await expect.poll(async () => {
+            await list.open();
+            const res = await list.search(stamp);
+            expect(res.status()).toBe(200);
+            const body = await res.json();
+            found = await customersFrom(res);
+            const total = Number(body?.data?.pagination?.total_items ?? found.length);
+            console.log(`⏳ Uploaded customers found: ${total} / ${customers.length}`);
+            return total;
+        }, {
+            message: `Uploaded customers (${stamp}) did not all appear in search within 90s`,
+            timeout: 90_000,
+            intervals: [2_000, 5_000, 10_000],
+        }).toBe(customers.length);
 
-        const found = await customersFrom(res);
         expect(found.length, 'No uploaded customer found by search').toBeGreaterThan(0);
         // الـ API بيرجّع first_name / last_name ➜ بنطابق بالإيميل (فريد وفيه الـ stamp والنوع)
         // أي بنت مهما كان شكل كتابة النوع في الإكسل ➜ المتوقع تتحفظ "انثي"
