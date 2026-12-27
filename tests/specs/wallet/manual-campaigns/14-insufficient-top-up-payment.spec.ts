@@ -11,11 +11,11 @@ import { WalletCampaignPage } from '../../../pages/WalletCampaignPage';
 //  المتوقع (UC-1 / UC-3 A1):
 //   - POST /api/wallet/top-up بالمبلغ ➜ 201
 //   - تحويل لصفحة موافقة الدفع في Shopify (ApplicationCharge/confirm_application_charge)
-//   - معاملة شحن جديدة بالمبلغ في سجل المعاملات "قيد المعالجة" ومصدر الدفع Shopify (لسه متدفعتش)
+//   - معاملة شحن جديدة بالمبلغ في سجل المعاملات "قيد المراجعة" ومصدر الدفع Shopify (لسه متدفعتش)
 //   - مفيش حملة اتعملت
 //  🧪 الرصيد صفر محاكاة (عشان النافذة تظهر) – الشحن نفسه حقيقي
 //  ⚠️ التيست بيقف عند صفحة Shopify ومش بيأكد الدفع ➜ مفيش فلوس بتتصرف،
-//     بس كل رن بيسيب معاملة شحن "قيد المعالجة" في السجل
+//     بس كل رن بيسيب معاملة شحن "قيد المراجعة" في السجل
 // ============================================================
 test.describe('Wallet Manual Campaign – Insufficient balance', () => {
     test.use({ allowRealTopUp: true });
@@ -51,7 +51,7 @@ test.describe('Wallet Manual Campaign – Insufficient balance', () => {
         console.log(`💳 Redirected to: ${page.url()}`);
         await expect(page, 'Not redirected to the Shopify payment confirmation').toHaveURL(/admin\.shopify\.com\/.*ApplicationCharge\/confirm_application_charge|accounts\.shopify\.com|admin\.shopify\.com\/login/);
 
-        // نرجع لسجل المعاملات ➜ معاملة شحن جديدة بالمبلغ "قيد المعالجة" (Shopify)
+        // نرجع لسجل المعاملات ➜ معاملة شحن جديدة بالمبلغ "قيد المراجعة" (Shopify)
         // ملحوظة: الشحن المعلّق بيظهر في سجل المعاملات بس، مش في "آخر المعاملات" في صفحة المحفظة
         await page.unroute(/\/api\/wallet\/show/);
         const list = await new WalletTransactionsPage(page).open();

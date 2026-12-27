@@ -8,7 +8,10 @@ import { queryOf, txListFrom } from '../../../pages/WalletTransactionsPage';
 test.describe('Wallet Transactions – Status filter', () => {
 
     test('"ناجحة" shows only successful transactions', async ({ transactions }) => {
+        // فلتر الحالة بيظهر بس مع "شحن المحفظة"
+        await transactions.selectFilter('نوع المعاملة', 'شحن المحفظة', 'filter[type]=topup');
         const res = await transactions.selectFilter('تصفية الحالة', 'ناجحة', 'filter[status]=success');
+        expect(queryOf(res).get('filter[type]')).toBe('topup');
         expect(queryOf(res).get('filter[status]')).toBe('success');
         const list = await txListFrom(res);
         for (const t of list.transactions) expect(t.status).toBe('success');
