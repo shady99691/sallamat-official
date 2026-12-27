@@ -29,40 +29,47 @@ if (!fs.existsSync(jtl)) {
     process.exit(2);
 }
 
-/** سطر CSV ➜ قيم (بيفهم "..." اللي جواها فواصل أو "" ) */
-function parseCsvLine(line) {
-    const out = [];
+/** ملف CSV كامل ➜ سجلات. القيمة اللي جوه "..." ممكن يبقى فيها فواصل أو "" أو سطور جديدة
+ *  (رسالة فشل الـ assertion بتتكتب على كذا سطر، فمينفعش نقسم الملف سطر سطر) */
+function parseCsv(text) {
+    const records = [];
+    let row = [];
     let cur = '';
     let quoted = false;
-    for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
+    const endRow = () => {
+        row.push(cur);
+        if (row.length > 1 || row[0] !== '') records.push(row);
+        row = [];
+        cur = '';
+    };
+    for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
         if (quoted) {
-            if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+            if (ch === '"' && text[i + 1] === '"') { cur += '"'; i++; }
             else if (ch === '"') quoted = false;
             else cur += ch;
         } else if (ch === '"') quoted = true;
-        else if (ch === ',') { out.push(cur); cur = ''; }
-        else cur += ch;
+        else if (ch === ',') { row.push(cur); cur = ''; }
+        else if (ch === '\n') endRow();
+        else if (ch !== '\r') cur += ch;
     }
-    out.push(cur);
-    return out;
+    endRow();
+    return records;
 }
 
 const percentile = (sorted, p) => (sorted.length ? sorted[Math.min(sorted.length - 1, Math.ceil((p / 100) * sorted.length) - 1)] : 0);
 
-const lines = fs.readFileSync(jtl, 'utf8').split(/\r?\n/).filter(Boolean);
-const header = parseCsvLine(lines[0]);
+const [header = [], ...records] = parseCsv(fs.readFileSync(jtl, 'utf8'));
 const col = (name) => header.indexOf(name);
 const [iElapsed, iLabel, iSuccess, iMsg, iType] = ['elapsed', 'label', 'success', 'responseMessage', 'dataType'].map(col);
 if ([iElapsed, iLabel, iSuccess].some((i) => i < 0)) {
-    console.error(`Unexpected JTL header: ${lines[0]}`);
+    console.error(`Unexpected JTL header: ${header.join(',')}`);
     process.exit(2);
 }
 
 const samples = new Map();      // label ➜ { times[], errors }
 const transactions = new Map();
-for (const line of lines.slice(1)) {
-    const v = parseCsvLine(line);
+for (const v of records) {
     const isTransaction = (v[iMsg] ?? '').startsWith('Number of samples in transaction') || (iType >= 0 && v[iType] === '' && /transaction/i.test(v[iMsg] ?? ''));
     const bucket = isTransaction ? transactions : samples;
     const label = v[iLabel];
