@@ -1190,5 +1190,3 @@ $env:ARABIC_RAW="1"; npx playwright test tests/specs/customers/uploadCustomers.s
 ```bash
 npx playwright show-report
 ```
-//  asmaa_fadel@azzrk.com   هنا لو  هنشتغل  اتوميت كامبين 
-//123456789

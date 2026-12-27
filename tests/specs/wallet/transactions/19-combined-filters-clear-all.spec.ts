@@ -28,7 +28,8 @@ test.describe('Wallet Transactions – Combined filters', () => {
         await expect(transactions.clearAllButton).toBeVisible();
         await transactions.clearAllButton.click();
         await expect(transactions.filterTrigger('نوع المعاملة')).toHaveText('الكل');
-        await expect(transactions.filterTrigger('تصفية الحالة')).toHaveText('كل الحالات');
+        // النوع رجع "الكل" ➜ فلتر الحالة بيختفي (بيظهر بس مع "شحن المحفظة")
+        await expect(transactions.filterTrigger('تصفية الحالة')).toBeHidden();
         await expect(transactions.filterTrigger('اتجاه الترتيب')).toHaveText('من الأحدث للأقدم');
         await expect(transactions.cards).toHaveCount(before, { timeout: 15000 });
         await expect(transactions.clearAllButton).toBeHidden();

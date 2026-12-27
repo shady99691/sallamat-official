@@ -76,7 +76,7 @@ export class WalletPage extends BasePage {
     static readonly API = '/api/wallet/show';
 
     /** حالات الشحن الأربعة اللي في الـ PDF – بالشكل اللي بيظهر في الصفحة */
-    static readonly TOPUP_STATUSES = ['قيد المعالجة', 'ناجحة', 'فاشلة', 'ملغاة'] as const;
+    static readonly TOPUP_STATUSES = ['قيد المراجعة', 'ناجحة', 'فاشلة', 'ملغاة'] as const;
 
     /** نص تنبيه انخفاض الرصيد (UC-1) */
     static readonly LOW_BALANCE_TEXT = 'رصيد محفظتك منخفض. يرجى شحن المحفظة لضمان استمرار إرسال الرسائل.';
