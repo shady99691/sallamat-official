@@ -1,4 +1,4 @@
-import { test as base, expect } from '@playwright/test';
+import { test as base, expect, request } from '@playwright/test';
 import fs from 'fs';
 import path from 'path';
 import { LoginPage } from '../pages/LoginPage';
@@ -6,6 +6,7 @@ import { ManualCampaignsListPage } from '../pages/ManualCampaignsListPage';
 import { AutoCampaignsListPage } from '../pages/AutoCampaignsListPage';
 import type { CampaignsListPage } from '../pages/CampaignsListPage';
 import testData from '../testdata/testdata.json';
+import { API_URL, BASE_URL } from '../utils/env';
 
 /**
  * Fixture لتستات فلاتر الحملات (اليدوية والتلقائية):
@@ -38,6 +39,30 @@ async function openList<T extends CampaignsListPage>(listPage: T, use: (p: T) =>
     }
 }
 
+/**
+ * الجلسة المحفوظة لسه شغالة؟ Playwright بيقفل الـ worker بعد كل تيست يقع ويفتح واحد جديد،
+ * فمن غير الفحص ده كل وقعة = لوجين جديد ➜ الـ demo بيرفض اللوجين والتستات اللي بعدها تقع من غير سبب.
+ * (بنسأل الـ backend نفسه: تغيير الباسوورد مثلًا بيموّت الجلسة ➜ ساعتها بنعمل لوجين جديد)
+ */
+async function isSessionAlive(file: string): Promise<boolean> {
+    if (!fs.existsSync(file)) return false;
+    const ctx = await request.newContext({ storageState: file });
+    try {
+        const session = await (await ctx.get(`${BASE_URL}/api/auth/session`)).json();
+        const token = session?.user?.accessToken;
+        if (!token) return false;
+        const res = await ctx.get(`${API_URL}/customers`, {
+            params: { paginate: 1 },
+            headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+        });
+        return res.ok();
+    } catch {
+        return false;
+    } finally {
+        await ctx.dispose();
+    }
+}
+
 export const test = base.extend<Fixtures, { workerStorageState: string }>({
 
     // كل التستات في الـ worker بتستخدم نفس الـ session
@@ -46,6 +71,11 @@ export const test = base.extend<Fixtures, { workerStorageState: string }>({
     workerStorageState: [async ({ browser }, use, workerInfo) => {
         const file = path.resolve(workerInfo.project.outputDir, `.auth/worker-${workerInfo.parallelIndex}.json`);
         fs.mkdirSync(path.dirname(file), { recursive: true });
+
+        if (await isSessionAlive(file)) {
+            await use(file);
+            return;
+        }
 
         const page = await browser.newPage({ storageState: undefined });
         const loginPage = new LoginPage(page);

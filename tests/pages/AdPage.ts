@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { BasePage } from './BasePage';
+import { BASE_URL } from '../utils/env';
 import path from 'path';
 
 export class AdPage extends BasePage {
@@ -37,6 +38,28 @@ export class AdPage extends BasePage {
     }
 
     // ============= Actions =============
+
+    /** فتح صفحة إنشاء الإعلان مباشرة */
+    async openCreatePage() {
+        await this.page.goto(`${BASE_URL}/advertisements/create-ads`, { waitUntil: 'domcontentloaded' });
+        await expect(this.nextStepButton).toBeVisible({ timeout: 30000 });
+        await this.page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
+    }
+
+    /** حقل في الفورم بالـ id (مثلًا adHeadline-input) */
+    field(id: string): Locator {
+        return this.page.locator(`[id="${id}"]`);
+    }
+
+    /** بيعدّي من خطوة التصميم لحد الخطوة المطلوبة بالقيم الافتراضية (2 = المحتوى، 3 = الإتمام، 4 = الظهور) */
+    async goToStep(step: 2 | 3 | 4) {
+        await this.uploadImage('tests/assets/ad-image.png');
+        const firstField = { 2: 'adHeadline-input', 3: 'completionTitle-input', 4: 'triggerSeconds-input' } as const;
+        for (const s of ([2, 3, 4] as const).filter((n) => n <= step)) {
+            await this.clickNextStep();
+            await expect(this.field(firstField[s])).toBeVisible({ timeout: 15000 });
+        }
+    }
 
     /** فتح صندوق الإعلان من السيدبار */
     async openAdBox() {

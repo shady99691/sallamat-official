@@ -1,5 +1,6 @@
-import { expect, type Locator, type Page } from '@playwright/test';
+import { expect, type Locator, type Page, type Response } from '@playwright/test';
 import { BasePage } from './BasePage';
+import type { TestFile } from '../utils/testFiles';
 import path from 'path';
 
 export class CustomersPage extends BasePage {
@@ -77,6 +78,20 @@ export class CustomersPage extends BasePage {
             .toBeVisible({ timeout: 10000 })
             .catch(() => console.log('⚠️  اسم الملف ما ظهرش في البوب أب – راجع إن الرفع تم'));
         console.log(`⬆️  Uploaded file: ${absolutePath}`);
+    }
+
+    /** اختيار ملف من الذاكرة ➜ تأكيد ➜ بيرجّع رد الـ API من غير ما يشترط النجاح (تستات الملفات الغلط) */
+    async submitInvalidFile(file: TestFile): Promise<Response> {
+        await this.fileInput.setInputFiles(file);
+        await expect(this.confirmButton).toBeEnabled({ timeout: 15000 });
+        const [response] = await Promise.all([
+            this.page.waitForResponse(
+                (res) => res.url().includes('/api/import-customers') && res.request().method() === 'POST',
+                { timeout: 60000 },
+            ),
+            this.confirmButton.click(),
+        ]);
+        return response;
     }
 
     /** تأكيد ➜ بيستنى رد الـ API بتاع الرفع (لو الصفحة اتنقلت قبله الرفع بيتلغي) */

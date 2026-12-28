@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "test": "playwright test",
+    "test:all": "node scripts/run-all.js",
     "test:smoke": "playwright test --grep @smoke --workers=1",
     "test:api:smoke": "playwright test --project=api --grep @smoke",
     "test:regression": "playwright test",
@@ -39,6 +40,7 @@
     "test:wallet:transactions": "playwright test tests/specs/wallet/transactions",
     "test:wallet:manual": "playwright test tests/specs/wallet/manual-campaigns --workers=1",
     "test:wallet:auto": "playwright test tests/specs/wallet/auto-campaigns --workers=1",
+    "test:ui": "playwright test --project=chromium",
     "test:api": "playwright test --project=api",
     "test:api:groups": "playwright test tests/specs/api/customer-groups",
     "test:api:campaigns": "playwright test tests/specs/api/campaigns",
@@ -54,6 +56,7 @@
     "test:api:snapshot": "playwright test tests/specs/api/snapshot-groups",
     "test:api:widget": "playwright test tests/specs/api/whatsapp-widget",
     "test:api:unsubscribe": "playwright test tests/specs/api/unsubscribe-settings",
+    "test:validation": "playwright test create-validation upload-validation manual-validation auto-validation",
     "test:debug": "playwright test --debug",
     "test:cross-browser": "playwright test --project=chromium --project=firefox --project=webkit",
     "test:firefox": "playwright test --project=firefox",

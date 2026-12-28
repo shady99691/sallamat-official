@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { BasePage } from './BasePage';
+import { BASE_URL } from '../utils/env';
 import { ApprovedTemplatePicker } from './ApprovedTemplatePicker';
 
 export class AutoCampaignPage extends BasePage {
@@ -48,6 +49,18 @@ export class AutoCampaignPage extends BasePage {
     }
 
     // ============= Actions =============
+
+    /** فتح صفحة إنشاء الحملة مباشرة */
+    async openCreatePage() {
+        await this.page.goto(`${BASE_URL}/automated-campaigns/create-campaign`, { waitUntil: 'domcontentloaded' });
+        await expect(this.nameInput).toBeVisible({ timeout: 30000 });
+        await this.page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
+    }
+
+    /** حقل من "الفترة الزمنية" (بعد الحدث بقد إيه) */
+    delayInput(unit: 'days' | 'hours' | 'minutes'): Locator {
+        return this.page.locator(`[id="first_reminder_delay.${unit}-input"]`);
+    }
 
     /** فتح الحملات التلقائية من السيدبار */
     async openAutoCampaigns() {

@@ -115,6 +115,8 @@ jobs:
     - name: Run Playwright tests (${{ env.SUITE }})
       env:
         TESTS_PATH: ${{ inputs.tests }}
+        # تقرير لكل تيست وقع في bug-reports/runs (tests/utils/bugReporter.ts)
+        BUG_REPORT: '1'
       run: |
         case "$SUITE" in
           smoke) GREP="--grep @smoke" ;;
@@ -145,4 +147,12 @@ jobs:
       with:
         name: playwright-report-${{ env.SUITE }}
         path: playwright-report/
+        retention-days: 30
+    # تقارير البجز (README + ملف وسكرين شوت لكل تيست وقع) – مفيش وقعات ➜ مفيش artifact
+    - uses: actions/upload-artifact@v7
+      if: ${{ !cancelled() }}
+      with:
+        name: bug-reports-${{ env.SUITE }}
+        path: bug-reports/runs/
+        if-no-files-found: ignore
         retention-days: 30
