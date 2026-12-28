@@ -103,8 +103,12 @@ export class TemplatesListPage extends BasePage {
 
     /** تعديل القالب ➜ صفحة التعديل */
     async openEdit(name: string) {
-        await this.editLink(name).click();
-        await this.page.waitForURL(/\/templates\/edit-template\/\d+/, { timeout: 30000 });
+        // البحث بيحدّث الـ URL (?search=) متأخر شوية وممكن يلغي الانتقال لصفحة التعديل ➜ نضغط تاني لو لسه في القائمة
+        const editUrl = /\/templates\/edit-template\/\d+/;
+        await expect(async () => {
+            if (!editUrl.test(this.page.url())) await this.editLink(name).click({ timeout: 5000 });
+            await this.page.waitForURL(editUrl, { timeout: 10000 });
+        }).toPass({ timeout: 45000 });
         await expect(this.bodyTextarea).toBeVisible({ timeout: 30000 });
         console.log(`✏️ Edit [${name}]`);
     }

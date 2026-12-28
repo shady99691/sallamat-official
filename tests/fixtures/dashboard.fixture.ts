@@ -40,7 +40,7 @@ export const test = base.extend<Fixtures, { workerStorageState: string }>({
     }, { scope: 'worker' }],
 
     dashboard: async ({ page }, use) => {
-        base.setTimeout(process.env.CI ? 180_000 : 0);
+        base.setTimeout(process.env.CI || process.env.NO_PAUSE === '1' ? 180_000 : 0);
         const dashboard = new DashboardPage(page);
         await dashboard.open();
         // اللوجينج بيبدأ بعد فتح الصفحة ➜ بيتطبع بس اللي التيست عمله

@@ -748,6 +748,9 @@ npx playwright test tests/specs/templates/manage -g "edit template"
 npx playwright test tests/specs/templates/manage -g "delete button"
 ```
 
+> بيشتغلوا على قوالب تست **معتمدة** بس (`Auto Template…` ومش مربوطة بحملة)، لأن القالب الجديد بيبقى "قيد الانتظار" ومينفعش يتعدّل أو يتحذف.
+> كل رن بيحذف قالب واحد، والقالب اللي بيتعدّل بيرجع للمراجعة. لو مفيش قالب مناسب التيست بيبقى Skipped لحد ما Meta تعتمد قوالب جديدة.
+
 ### ❌ 📝 Validation (إنشاء قالب ببيانات غلط)
 
 ```bash

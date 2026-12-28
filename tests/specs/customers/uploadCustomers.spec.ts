@@ -22,7 +22,7 @@ test.describe('Customers – Manual Excel Upload', () => {
 
     test.beforeEach(async ({ page }) => {
         // بدون timeout على الجهاز عشان البراوزر يفضل مفتوح بعد الرن – في الـ CI: 3 دقايق
-        test.setTimeout(process.env.CI ? 180_000 : 0);
+        test.setTimeout(process.env.CI || process.env.NO_PAUSE === '1' ? 180_000 : 0);
 
         loginPage = new LoginPage(page);
         customersPage = new CustomersPage(page);

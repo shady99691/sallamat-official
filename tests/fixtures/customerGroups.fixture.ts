@@ -21,7 +21,7 @@ type Fixtures = {
 export const test = base.extend<Fixtures>({
 
     groupsList: async ({ page }, use, testInfo) => {
-        testInfo.setTimeout(process.env.CI ? 180_000 : 0);
+        testInfo.setTimeout(process.env.CI || process.env.NO_PAUSE === '1' ? 180_000 : 0);
         const groups = new CustomerGroupsPage(page);
         await groups.open();
         groups.enableApiLogging({ urlFilter: /\/api\/customer-groups/, newOnly: false });
