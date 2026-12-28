@@ -33,7 +33,7 @@ async function pauseIfLocal(page: Page) {
 export const test = base.extend<Fixtures>({
 
     blockedWrites: async ({ page }, use, testInfo) => {
-        testInfo.setTimeout(process.env.CI ? 180_000 : 0);
+        testInfo.setTimeout(process.env.CI || process.env.NO_PAUSE === '1' ? 180_000 : 0);
         const writes: string[] = [];
         await page.route((url) => url.href.startsWith(API), async (route) => {
             const method = route.request().method();
@@ -73,7 +73,7 @@ export const test = base.extend<Fixtures>({
     },
 
     uploadDialog: async ({ page }, use, testInfo) => {
-        testInfo.setTimeout(process.env.CI ? 180_000 : 0);
+        testInfo.setTimeout(process.env.CI || process.env.NO_PAUSE === '1' ? 180_000 : 0);
         const customers = new CustomersPage(page);
         await page.goto(`${BASE_URL}/customers`, { waitUntil: 'domcontentloaded' });
         customers.enableApiLogging({ urlFilter: /import-customers/, newOnly: false });

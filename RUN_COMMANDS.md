@@ -563,9 +563,7 @@ npx playwright test tests/specs/api/unsubscribe-settings/11-no-token.spec.ts
 > 🐞 بيقعوا أحمر لحد ما يتصلحوا:
 > - `customers/17-import-corrupted-file` – ملف xlsx تالف بيرجّع نص الـ exception ومسار السيرفر (BUG-04).
 > - `customers/18-import-above-max-size` – ملف 5.5MB بيتقري عادي والحد 5MB مش متطبّق (BUG-05).
-> - `customer-groups/07-filter-name-with-space` – `filter[name]` بيرجّع 0 لو الاسم فيه مسافة.
 > - `message-templates/22-duplicate-template` – التكرار بيرجّع 500 "حدث خطأ أثناء نسخ قالب الرسالة." ومفيش نسخة.
-> - `ads-settings/13-max-active-ads` – الحد الأقصى (4 إعلانات شغالة) مش متطبّق: الخامس بيتشغّل بـ 200.
 > - `ads-settings/19-create-invalid-trigger-type` – `trigger_type_appear` بقيمة غلط بيتقبل بـ 200.
 > - `statistics/03-whatsapp` – بيرجّع 200 و `data.error = "Invalid x-api-key."`.
 > - `auth/10-update-success-message` – تعديل البروفايل بيرجّع رسالة "تم تحديث حالة الحماية بنجاح.".
@@ -747,6 +745,9 @@ npx playwright test tests/specs/templates/manage/02-delete.spec.ts
 npx playwright test tests/specs/templates/manage -g "edit template"
 npx playwright test tests/specs/templates/manage -g "delete button"
 ```
+
+> بيشتغلوا على قوالب تست **معتمدة** بس (`Auto Template…` ومش مربوطة بحملة)، لأن القالب الجديد بيبقى "قيد الانتظار" ومينفعش يتعدّل أو يتحذف.
+> كل رن بيحذف قالب واحد، والقالب اللي بيتعدّل بيرجع للمراجعة. لو مفيش قالب مناسب التيست بيبقى Skipped لحد ما Meta تعتمد قوالب جديدة.
 
 ### ❌ 📝 Validation (إنشاء قالب ببيانات غلط)
 
@@ -1160,7 +1161,7 @@ npx playwright test tests/specs/wallet/transactions/12-status-options.spec.ts
 # الحالة: ناجحة
 npx playwright test tests/specs/wallet/transactions/13-filter-status-success.spec.ts
 
-# الحالة: قيد المعالجة (ومش داخلة في الإجمالي)
+# الحالة: قيد المراجعة (ومش داخلة في الإجمالي) – 🐞 BUG-06: الكارت مكتوب عليه "قيد المعالجة"
 npx playwright test tests/specs/wallet/transactions/14-filter-status-pending.spec.ts
 
 # الفترة الزمنية: النهارده بس

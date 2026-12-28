@@ -3,15 +3,11 @@ import { test, expect, json, createAd, listAds } from '../../../fixtures/api.fix
 // ============================================================
 //  API – إعدادات الإعلانات: PUT /ads-settings/{id}/disable-or-enable (الحد الأقصى)
 //  مينفعش أكتر من 4 إعلانات شغالة ➜ تشغيل الخامس = 400 ويفضل مقفول
-//  🐞 الخامس بيتشغّل عادي (200 "تم تحديث إعدادات الإعلان بنجاح") – Failed لحد ما يتصلح
 //  (إعلانات التست بتتشغّل لحظات لحد ما نوصل 4 وبعدين بتتمسح)
 // ============================================================
-test.describe('API – Ads settings @api @bug', () => {
-    // بج معروف ➜ المفروض يقع، فمفيش retry (الإعادة بتضيّع وقت ولوجين على الأكونت)
-    test.describe.configure({ retries: 0 });
+test.describe('API – Ads settings @api', () => {
 
     test('enabling a 5th active ad is rejected with 400', async ({ api }) => {
-        test.info().annotations.push({ type: 'bug', description: 'The 4-active-ads limit is not enforced: enabling a 5th ad returns 200' });
         const activeNow = (await listAds(api)).filter((a) => a.is_active).length;
         test.skip(activeNow > 4, `Account already has ${activeNow} active ads`);
 

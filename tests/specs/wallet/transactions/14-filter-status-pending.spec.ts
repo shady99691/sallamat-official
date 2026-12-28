@@ -5,10 +5,15 @@ import { queryOf, txListFrom } from '../../../pages/WalletTransactionsPage';
 //  سجل المعاملات – تصفية الحالة: قيد المراجعة
 //  المتوقع: كل الكروت "قيد المراجعة"، وإجمالي الشحن = 0
 //  (الشحن اللي لسه قيد المراجعة مش بيدخل الإجمالي – UC-2)
+//  🐞 BUG-06: الفلتر اسمه "قيد المراجعة" والكارت مكتوب عليه "قيد المعالجة" (بيقع لو فيه شحنة معلّقة)
 // ============================================================
 test.describe('Wallet Transactions – Status filter', () => {
+    // بج معروف ➜ المفروض يقع، فمفيش retry
+    test.describe.configure({ retries: 0 });
 
-    test('"قيد المراجعة" shows only pending transactions and they are not in the total', async ({ transactions }) => {
+    test('"قيد المراجعة" shows only pending transactions and they are not in the total', { tag: '@bug' }, async ({ transactions }) => {
+        test.info().annotations.push({ type: 'bug', description: 'BUG-06 (bug-reports/wallet): the pending status is "قيد المراجعة" in the filter but "قيد المعالجة" on the card' });
+
         // فلتر الحالة بيظهر بس مع "شحن المحفظة"
         await transactions.selectFilter('نوع المعاملة', 'شحن المحفظة', 'filter[type]=topup');
         const res = await transactions.selectFilter('تصفية الحالة', 'قيد المراجعة', 'filter[status]=pending');

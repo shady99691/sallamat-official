@@ -88,7 +88,7 @@ export const test = base.extend<Fixtures, { workerStorageState: string }>({
     }, { auto: true }],
 
     wallet: async ({ page }, use, testInfo) => {
-        testInfo.setTimeout(process.env.CI ? 180_000 : 0);
+        testInfo.setTimeout(process.env.CI || process.env.NO_PAUSE === '1' ? 180_000 : 0);
         const wallet = new WalletPage(page);
         wallet.enableApiLogging({ urlFilter: /\/api\/wallet\//, newOnly: false });
         await wallet.open();
@@ -97,7 +97,7 @@ export const test = base.extend<Fixtures, { workerStorageState: string }>({
     },
 
     topUp: async ({ page }, use, testInfo) => {
-        testInfo.setTimeout(process.env.CI ? 180_000 : 0);
+        testInfo.setTimeout(process.env.CI || process.env.NO_PAUSE === '1' ? 180_000 : 0);
         const topUp = new WalletTopUpPage(page);
         topUp.enableApiLogging({ urlFilter: /\/api\/wallet\// });
         await topUp.open();
@@ -106,7 +106,7 @@ export const test = base.extend<Fixtures, { workerStorageState: string }>({
     },
 
     transactions: async ({ page }, use, testInfo) => {
-        testInfo.setTimeout(process.env.CI ? 180_000 : 0);
+        testInfo.setTimeout(process.env.CI || process.env.NO_PAUSE === '1' ? 180_000 : 0);
         const transactions = new WalletTransactionsPage(page);
         await transactions.open();
         // اللوجينج بعد فتح الصفحة: بيتطبع نتيجة أكشن التيست بس (بحث / فلتر / ترتيب)

@@ -5,8 +5,10 @@ import { CustomersListPage, customersFrom } from '../../../pages/CustomersListPa
 //  العملاء – فلتر "العملاء" (نوع العميل / مصدره)
 //  الـ API: filter[type]=<type>  (مثلًا "عملاء ملف إكسل" ➜ "استيراد العملاء")
 //  تيست لكل اختيار: كل العملاء اللي راجعين لازم الـ type بتاعهم = قيمة الفلتر
+//  ما عدا "العملاء": حسب الـ API docs بيشمل السلات المتروكة + عملاء الإعلان + ملف الإكسل
 // ============================================================
 const TYPES = ['السلات المتروكة', 'العملاء', 'عملاء الإعلان', 'عملاء ملف إكسل'];
+const ALL_CUSTOMER_TYPES = ['العملاء', 'السلات المتروكة', 'عملاء الإعلان', 'استيراد العملاء'];
 
 test.describe('Customers – Customer type filter', () => {
 
@@ -35,8 +37,9 @@ test.describe('Customers – Customer type filter', () => {
             if (customers.length === 0) {
                 test.info().annotations.push({ type: 'note', description: `No customers of type "${type}"` });
             }
+            const allowed = apiType === 'العملاء' ? ALL_CUSTOMER_TYPES : [apiType];
             for (const c of customers) {
-                expect(c.type, `Customer #${c.id} has type "${c.type}"`).toBe(apiType);
+                expect(allowed, `Customer #${c.id} has type "${c.type}"`).toContain(c.type);
             }
         });
     }

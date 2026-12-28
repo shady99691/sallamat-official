@@ -2,9 +2,11 @@ import { test, expect } from '../../../fixtures/templatesList.fixture';
 
 // ============================================================
 //  القوالب – معاينة القالب ➜ تعديل القالب ➜ إرسال للمراجعة
-//  (كل تيست بيشتغل على قالب جديد بيعمله بنفسه)
+//  (على قالب تست معتمد – القالب الجديد بيبقى قيد الانتظار وزرار التعديل بتاعه مقفول)
+//  بعد التعديل القالب بيرجع لـ Meta للمراجعة
 // ============================================================
 test.describe('Templates – Preview & Edit', () => {
+    test.use({ headerType: 'text' });
 
     test('preview shows the template details and can be closed', async ({ templatesList, template }) => {
         await templatesList.findTemplate(template.name);
@@ -17,7 +19,7 @@ test.describe('Templates – Preview & Edit', () => {
     });
 
     test('edit template data then send for review', async ({ page, templatesList, template }) => {
-        const edited = { header: 'Edited Header', body: 'Edited Body', footer: 'Edited Footer' };
+        const edited = { header: 'Edited Header', body: `Edited Body ${Date.now()}`, footer: 'Edited Footer' };
 
         await templatesList.findTemplate(template.name);
         await templatesList.openEdit(template.name);
@@ -39,6 +41,8 @@ test.describe('Templates – Preview & Edit', () => {
         // نرجع للقائمة ونتأكد إن المحتوى الجديد ظهر في المعاينة
         await templatesList.openFromSidebar();
         await templatesList.findTemplate(template.name);
+        // القائمة بتعرض النسخة القديمة لحظات لحد ما الـ API يرد ➜ نستنى المحتوى الجديد في الكارت قبل المعاينة
+        await expect(templatesList.card(template.name)).toContainText(edited.body, { timeout: 30000 });
         await templatesList.openPreview(template.name);
         await expect(templatesList.previewDialog).toContainText(edited.body);
     });

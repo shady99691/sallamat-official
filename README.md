@@ -315,7 +315,7 @@ sallamat-official/
 | `04-search-no-results.spec.ts` | البحث باسم مش موجود ➜ "لا توجد بيانات" |
 | `05-search-clear.spec.ts` | مسح البحث يرجّع كل المجموعات |
 | `06-search-url.spec.ts` | نص البحث بيتحفظ في الـ URL (`?name=`) |
-| `07-search-name-with-space.spec.ts` | 🐞 Bug: البحث بنص فيه مسافة مش بيرجّع حاجة ➜ التيست بيقع (Failed) لحد ما الـ Bug يتصلح |
+| `07-search-name-with-space.spec.ts` | البحث باسم مجموعة فيه مسافات ➜ المجموعة تظهر |
 | `08-create-group.spec.ts` | إنشاء مجموعة جديدة ➜ `POST /api/customer-groups` ➜ تظهر أول الجدول بـ 0 عملاء وتاريخ النهارده |
 | `09-create-empty-name.spec.ts` | زرار "حفظ" مقفول لو الاسم فاضي أو مسافات بس |
 | `10-create-cancel.spec.ts` | "إلغاء" يقفل النافذة من غير POST ولا مجموعة جديدة |

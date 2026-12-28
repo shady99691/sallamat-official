@@ -8,7 +8,7 @@ import { BASE_URL } from '../../../utils/env';
 test.describe('Create Template – Validation', () => {
 
     test('a template name that already exists is rejected', async ({ page }) => {
-        test.setTimeout(process.env.CI ? 180_000 : 0);
+        test.setTimeout(process.env.CI || process.env.NO_PAUSE === '1' ? 180_000 : 0);
         const templateForm = new TemplatePage(page);
         const isTemplatesApi = (url: string) => /\/api\/message-templates(\?|$)/.test(url);
 

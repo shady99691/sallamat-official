@@ -12,7 +12,8 @@ test.describe('Wallet Transactions – Totals', () => {
     test('totals match the API and the wallet page', { tag: '@smoke' }, async ({ transactions, page }) => {
         const list = await txListFrom(transactions.initialResponse!);
         const topups = await transactions.getTotal('إجمالي الشحن');
-        const deductions = await transactions.getTotal('إجمالي الخصومات');
+        // الصفحة بتعرض الخصومات بالسالب (−50.00) والـ API بيرجّعها من غير إشارة ➜ بنقارن القيمة نفسها
+        const deductions = Math.abs(await transactions.getTotal('إجمالي الخصومات'));
         console.log(`🧾 إجمالي الشحن ${topups} | إجمالي الخصومات ${deductions}`);
 
         expect(topups).toBe(Number(list.summary.total_topups));
