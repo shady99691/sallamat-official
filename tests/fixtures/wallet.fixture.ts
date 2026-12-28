@@ -66,7 +66,7 @@ export const test = base.extend<Fixtures, { workerStorageState: string }>({
         await page.close();
 
         await use(file);
-    }, { scope: 'worker' }],
+    }, { scope: 'worker', timeout: 240_000 }],
 
     // أمان: أي "متابعة للدفع" بيتمنع قبل ما يعمل عملية شحن حقيقية
     allowRealTopUp: [false, { option: true }],

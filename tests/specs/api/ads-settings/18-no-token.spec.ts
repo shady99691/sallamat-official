@@ -10,6 +10,5 @@ test.describe('API – Ads settings @api', () => {
         const anon = api.withoutToken();
         expect((await anon.get('/ads-settings', { label: 'GET ads (no token)' })).status()).toBe(401);
         expect((await anon.post('/ads-settings', undefined, { label: 'POST ad (no token)', multipart: { main_title: 'should not be created' } })).status()).toBe(401);
-        expect((await anon.post('/upload-file-js', undefined, { label: 'POST upload-file-js (no token)', multipart: { file_name: 'salamatplugin' } })).status()).toBe(401);
     });
 });

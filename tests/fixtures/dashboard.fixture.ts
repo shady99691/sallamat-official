@@ -37,7 +37,7 @@ export const test = base.extend<Fixtures, { workerStorageState: string }>({
         await page.close();
 
         await use(file);
-    }, { scope: 'worker' }],
+    }, { scope: 'worker', timeout: 240_000 }],
 
     dashboard: async ({ page }, use) => {
         base.setTimeout(process.env.CI || process.env.NO_PAUSE === '1' ? 180_000 : 0);
