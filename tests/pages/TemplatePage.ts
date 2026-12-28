@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { BasePage } from './BasePage';
+import { BASE_URL } from '../utils/env';
 import path from 'path';
 
 export type AttachmentType = 'image' | 'file' | 'video' | 'none';
@@ -234,6 +235,27 @@ export class TemplatePage extends BasePage {
         await this.fillFooterText(footer);
 
         return { name, header, body, footer, type };
+    }
+
+    /** فتح صفحة إنشاء القالب مباشرة (من غير ما نعدّي على الليست) */
+    async openCreatePage() {
+        await this.page.goto(`${BASE_URL}/templates/create-template`, { waitUntil: 'domcontentloaded' });
+        await expect(this.templateNameInput).toBeVisible({ timeout: 30000 });
+        await this.page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
+    }
+
+    /** الأزرار ➜ + إضافة زر (النوع الافتراضي: رابط) */
+    async addButton() {
+        await this.page.getByRole('button', { name: 'إضافة زر' }).click();
+        await expect(this.buttonTextInput).toBeVisible();
+    }
+
+    get buttonTextInput(): Locator {
+        return this.page.locator('[id="buttons.0.btn_text-input"]');
+    }
+
+    get buttonValueInput(): Locator {
+        return this.page.locator('[id="buttons.0.btn_value-input"]');
     }
 
     // ============= Assertions =============

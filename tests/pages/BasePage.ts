@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import fs from 'fs';
 import path from 'path';
 import { NewItemsTracker, printApiCall } from '../utils/apiLogFormat';
@@ -27,6 +27,24 @@ export abstract class BasePage {
     constructor(page: Page) {
         this.page = page;
         this.registerPopupHandlers();
+    }
+
+    /** رسالة التوست (ant-design أو sonner) */
+    get toastMessage(): Locator {
+        return this.page.locator('.ant-message-notice, [data-sonner-toast]').last();
+    }
+
+    /** أي رسالة خطأ ظاهرة لليوزر: تحت الحقل أو توست */
+    get visibleErrors(): Locator {
+        return this.page
+            .locator('div.text-destructive.text-start, .ant-message-notice, [data-sonner-toast]')
+            .filter({ visible: true });
+    }
+
+    /** الحقل عليه علامة خطأ (aria-invalid) والرسالة ظاهرة في الصفحة */
+    async expectInputError(input: Locator, message: string | RegExp) {
+        await expect(input).toHaveAttribute('aria-invalid', 'true');
+        await expect(this.page.getByText(message).filter({ visible: true }).first()).toBeVisible();
     }
 
     /**

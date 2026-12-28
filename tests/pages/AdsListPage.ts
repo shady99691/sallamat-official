@@ -73,9 +73,15 @@ export class AdsListPage extends BasePage {
 
     // ============= Search =============
 
+    /** بيكتب في البحث ويستنى رد الـ API بتاع النص ده (البحث بيتبعت بعد ~نص ثانية debounce، فـ networkidle لوحده مش كفاية) */
     async search(text: string) {
-        await this.searchInput.fill(text);
-        await this.page.waitForLoadState('networkidle').catch(() => {});
+        await Promise.all([
+            this.page.waitForResponse((r) => {
+                const url = new URL(r.url());
+                return url.pathname.endsWith('/ads-settings') && url.searchParams.get('search') === text;
+            }, { timeout: 30000 }),
+            this.searchInput.fill(text),
+        ]);
         console.log(`🔎 Search "${text}"`);
     }
 

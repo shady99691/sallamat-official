@@ -10,6 +10,106 @@
 npx playwright test
 ```
 
+### 🐞 كل التستات + تسجيل البجز (من غير البيرفورمنس)
+
+```bash
+npm run test:all
+
+# فولدر معين بنفس الطريقة
+npm run test:all -- tests/specs/templates
+```
+
+> بيشتغل من غير توقف ومن غير ما البراوزر يظهر، وفي الآخر بيكتب `bug-reports/runs/<التاريخ>/README.md` وملف وسكرين شوت لكل تيست وقع:
+> **Known bugs** = تستات `@bug`، و **Needs review** = وقعات جديدة لازم تتراجع قبل ما تتسجل كبج.
+
+---
+
+## 📋 كل الأوامر المختصرة
+
+> أي أمر منهم ينفع تضيف عليه بعد `--` ، مثال: `npm run test:templates -- --workers=1`
+> عشان البراوزر ميقفش بعد كل تيست UI: `$env:NO_PAUSE="1"` (PowerShell). `test:all` بيعمل كده لوحده.
+
+### 🧪 عام
+
+| الأمر | بيشغّل إيه |
+|---|---|
+| `npm run test:all` | كل التستات (UI + API) + تسجيل البجز |
+| `npm test` أو `npm run test:regression` | كل التستات (UI + API) من غير تقارير بجز |
+| `npm run test:ui` | تستات الـ UI بس |
+| `npm run test:api` | تستات الـ API بس |
+| `npm run test:all -- --project=chromium` | الـ UI بس + تسجيل البجز |
+| `npm run test:all -- --project=api` | الـ API بس + تسجيل البجز |
+| `npm run test:smoke` | الأساسيات (UI + API) |
+| `npm run test:bugs` | البجز المعروفة بس |
+| `npm run test:no-bugs` | كله ما عدا البجز المعروفة |
+
+### 🖥️ UI
+
+| الأمر | بيشغّل إيه |
+|---|---|
+| `npm run test:validation` | كل شاشات الإنشاء والرفع ببيانات غلط |
+| `npm run test:auth` | اللوجين (UI + API) |
+| `npm run test:dashboard` | الرئيسية |
+| `npm run test:campaigns` | الحملات كلها (إنشاء + validation + فلاتر) |
+| `npm run test:filters` | فلاتر الحملات اليدوية والتلقائية |
+| `npm run test:filters:manual` | فلاتر الحملات اليدوية |
+| `npm run test:filters:auto` | فلاتر الحملات التلقائية |
+| `npm run test:auto:search` | الحملات التلقائية: البحث |
+| `npm run test:auto:status` | الحملات التلقائية: الحالة |
+| `npm run test:auto:event` | الحملات التلقائية: الحدث |
+| `npm run test:auto:template-status` | الحملات التلقائية: حالة القالب |
+| `npm run test:auto:date-range` | الحملات التلقائية: التاريخ |
+| `npm run test:auto:sorting` | الحملات التلقائية: الترتيب |
+| `npm run test:templates` | القوالب كلها |
+| `npm run test:templates:manage` | القوالب: معاينة + تعديل + حذف |
+| `npm run test:templates:edit` | القوالب: معاينة وتعديل |
+| `npm run test:templates:delete` | القوالب: حذف |
+| `npm run test:ads` | الإعلانات كلها |
+| `npm run test:ads:filters` | الإعلانات: البحث والفلاتر |
+| `npm run test:customers` | العملاء كله |
+| `npm run test:customers:filters` | العملاء: البحث والفلاتر |
+| `npm run test:customers:groups` | العملاء: المجموعات |
+| `npm run test:widget` | واتساب ودجت |
+| `npm run test:settings` | الإعدادات |
+| `npm run test:wallet` | المحفظة كلها (dev) |
+| `npm run test:wallet:view` | المحفظة: الصفحة |
+| `npm run test:wallet:topup` | المحفظة: الشحن |
+| `npm run test:wallet:transactions` | المحفظة: سجل المعاملات |
+| `npm run test:wallet:manual` | المحفظة: الحملات اليدوية |
+| `npm run test:wallet:auto` | المحفظة: الحملات التلقائية |
+
+### 🔌 API
+
+| الأمر | بيشغّل إيه |
+|---|---|
+| `npm run test:api:smoke` | أساسيات الـ API |
+| `npm run test:api:auth` | اللوجين والبروفايل والباسورد |
+| `npm run test:api:customers` | العملاء + الاستيراد |
+| `npm run test:api:groups` | مجموعات العملاء |
+| `npm run test:api:snapshot` | تقسيم المجموعات |
+| `npm run test:api:campaigns` | الحملات اليدوية |
+| `npm run test:api:auto-campaigns` | الحملات التلقائية |
+| `npm run test:api:categories` | تصنيفات الحملات |
+| `npm run test:api:templates` | قوالب الرسائل |
+| `npm run test:api:ads` | الإعلانات |
+| `npm run test:api:statistics` | الإحصائيات |
+| `npm run test:api:logs` | سجل العميل |
+| `npm run test:api:locations` | الدول والمدن |
+| `npm run test:api:widget` | واتساب ودجت |
+| `npm run test:api:unsubscribe` | إلغاء الاشتراك |
+
+### 🧰 أدوات
+
+| الأمر | بيعمل إيه |
+|---|---|
+| `npm run test:debug -- <مسار الفايل>` | تشغيل خطوة بخطوة |
+| `npm run test:cross-browser -- <مسار>` | Chromium + Firefox + WebKit |
+| `npm run test:firefox -- <مسار>` | Firefox بس |
+| `npm run test:webkit -- <مسار>` | WebKit (Safari) بس |
+| `npm run report` | يفتح آخر ريبورت HTML |
+| `npm run typecheck` | يراجع أخطاء TypeScript من غير رن |
+| `npm run perf:check` | يراجع نتايج JMeter (التفاصيل في قسم الأداء) |
+
 ---
 
 ## 🏷️ Smoke / Regression / Bugs (Tags)
@@ -61,6 +161,8 @@ npx playwright test tests/specs/wallet --grep @smoke
 - قوايم مقفولة (دوس عليها تتفتح) بأسماء التستات اللي **نجحت** واللي كانت **flaky** واللي اتعملها **skip**، مع وقت كل تست
 
 الريبورت: افتح الرن ➜ تحت **Artifacts** نزّل `playwright-report-<suite>` ➜ فك الضغط وافتح `index.html`.
+
+تقارير البجز: من نفس المكان نزّل `bug-reports-<suite>` ➜ افتح `README.md` (نفس تقارير `npm run test:all`، وبيظهر بس لو فيه تستات وقعت).
 
 > تستات `@bug` بتتشغل مرة واحدة من غير retry (هي كده كده هتقع، والإعادة بتضيّع وقت ولوجين).
 
@@ -214,6 +316,7 @@ npm run test:api:groups
 npx playwright test tests/specs/api/customer-groups/01-list-groups.spec.ts
 npx playwright test tests/specs/api/customer-groups/02-create-group.spec.ts
 npx playwright test tests/specs/api/customer-groups/03-create-empty-name.spec.ts
+npx playwright test tests/specs/api/customer-groups/04-create-duplicate-name.spec.ts
 npx playwright test tests/specs/api/customer-groups/05-create-with-customers.spec.ts
 npx playwright test tests/specs/api/customer-groups/06-rename-group.spec.ts
 npx playwright test tests/specs/api/customer-groups/07-filter-name-with-space.spec.ts
@@ -243,6 +346,10 @@ npx playwright test tests/specs/api/customers/13-block-and-unblock.spec.ts
 npx playwright test tests/specs/api/customers/14-block-invalid-mobile.spec.ts
 npx playwright test tests/specs/api/customers/15-toggle-blacklist.spec.ts
 npx playwright test tests/specs/api/customers/16-customer-logs.spec.ts
+# 🐞 ملف xlsx تالف ➜ الرد بيكشف مسار السيرفر
+npx playwright test tests/specs/api/customers/17-import-corrupted-file.spec.ts
+# 🐞 ملف أكبر من 5MB ➜ الحجم مش بيتراجع
+npx playwright test tests/specs/api/customers/18-import-above-max-size.spec.ts
 
 # الحملات اليدوية (ليست، فلتر الحالة، مسودة: إنشاء/تعديل/تكرار/مسح، validation، تقرير الحملة وتصديره)
 # مسودات بس (save_as_draft ➜ مفيش إرسال) وبتتمسح بعد التيست – مفيش تيست بيعمل run لحملة
@@ -324,6 +431,12 @@ npx playwright test tests/specs/api/message-templates/23-delete-template.spec.ts
 npx playwright test tests/specs/api/message-templates/24-bulk-delete-templates.spec.ts
 npx playwright test tests/specs/api/message-templates/25-bulk-delete-no-ids.spec.ts
 npx playwright test tests/specs/api/message-templates/26-no-token.spec.ts
+# Header نص وفاضي ➜ 422
+npx playwright test tests/specs/api/message-templates/27-create-empty-header-text.spec.ts
+# Header صورة / فيديو / ملف من غير ملف ➜ 422
+npx playwright test tests/specs/api/message-templates/28-create-media-header-without-file.spec.ts
+# زر رابط بقيمة فاضية / مش رابط ➜ 422
+npx playwright test tests/specs/api/message-templates/29-create-button-invalid-url.spec.ts
 
 # إعدادات الإعلانات (إنشاء، تعديل، تفعيل، صفحات محددة، مسح، validation) – إعلانات التست "Auto Ad API …" بتتعمل مقفولة وبتتمسح بعد التيست
 npm run test:api:ads
@@ -346,6 +459,8 @@ npx playwright test tests/specs/api/ads-settings/16-bulk-delete-no-ids.spec.ts
 npx playwright test tests/specs/api/ads-settings/17-upload-js-no-file.spec.ts
 npx playwright test tests/specs/api/ads-settings/18-no-token.spec.ts
 npx playwright test tests/specs/api/ads-settings/19-create-invalid-trigger-type.spec.ts
+# الصورة ملف txt / PDF ➜ 422
+npx playwright test tests/specs/api/ads-settings/20-create-photo-wrong-type.spec.ts
 
 # الإحصائيات (كروت الرئيسية، أعلى العملاء والسلات، الشارتات وفلتر التاريخ، تقرير الحملات) – قراءة بس
 npm run test:api:statistics
@@ -446,6 +561,8 @@ npx playwright test tests/specs/api/unsubscribe-settings/11-no-token.spec.ts
 > التعديل/المسح بيشتغلوا على قوالب **تستات** معتمدة بس (اسمها بيبدأ بـ `Auto Template`) – مفيش قالب حقيقي بيتلمس. المفضلة والـ auto-sync بيرجعوا زي ما كانوا.
 
 > 🐞 بيقعوا أحمر لحد ما يتصلحوا:
+> - `customers/17-import-corrupted-file` – ملف xlsx تالف بيرجّع نص الـ exception ومسار السيرفر (BUG-04).
+> - `customers/18-import-above-max-size` – ملف 5.5MB بيتقري عادي والحد 5MB مش متطبّق (BUG-05).
 > - `customer-groups/07-filter-name-with-space` – `filter[name]` بيرجّع 0 لو الاسم فيه مسافة.
 > - `message-templates/22-duplicate-template` – التكرار بيرجّع 500 "حدث خطأ أثناء نسخ قالب الرسالة." ومفيش نسخة.
 > - `ads-settings/13-max-active-ads` – الحد الأقصى (4 إعلانات شغالة) مش متطبّق: الخامس بيتشغّل بـ 200.
@@ -476,6 +593,69 @@ npx playwright test tests/specs/campaigns/manualCampaign.spec.ts
 # إنشاء حملة تلقائية
 npx playwright test tests/specs/campaigns/autoCampaign.spec.ts
 ```
+
+### ❌ 📣 Validation (حملة يدوية ببيانات غلط)
+
+```bash
+# الفولدر كله
+npx playwright test tests/specs/campaigns/manual-validation
+
+# الاسم فاضي / مسافات ➜ "يرجى إدخال اسم الحملة"
+npx playwright test tests/specs/campaigns/manual-validation/01-empty-name.spec.ts
+
+# الفاصل بين الرسائل غلط (فاضي / 0 / سالب / كسر / 61)
+npx playwright test tests/specs/campaigns/manual-validation/02-invalid-delay.spec.ts
+
+# موعد إرسال في الماضي ➜ الأيام مقفولة
+npx playwright test tests/specs/campaigns/manual-validation/03-past-date.spec.ts
+
+# المجموعات من غير اختيار مجموعة
+npx playwright test tests/specs/campaigns/manual-validation/04-no-group.spec.ts
+
+# أرقام محددة من غير رقم
+npx playwright test tests/specs/campaigns/manual-validation/05-no-phone.spec.ts
+
+# رقم هاتف غلط (ناقص / حروف / طويل) ➜ "يرجى إدخال رقم هاتف صحيح"
+npx playwright test tests/specs/campaigns/manual-validation/06-invalid-phone.spec.ts
+
+# نفس الرقم مرتين ➜ "الرقم مضاف مسبقاً"
+npx playwright test tests/specs/campaigns/manual-validation/07-duplicate-phone.spec.ts
+
+# من غير قالب ➜ "يرجى اختيار قالب للحملة"
+npx playwright test tests/specs/campaigns/manual-validation/08-no-template.spec.ts
+
+# حفظ كمسودة من غير اسم
+npx playwright test tests/specs/campaigns/manual-validation/09-draft-empty-name.spec.ts
+```
+
+> أي طلب إنشاء للـ API بيتقفل من التيست ➜ مفيش داتا بتتعمل على الأكونت.
+
+### ❌ 📣 Validation (حملة تلقائية ببيانات غلط)
+
+```bash
+# الفولدر كله
+npx playwright test tests/specs/campaigns/auto-validation
+
+# الاسم فاضي ➜ "اسم الحملة مطلوب"
+npx playwright test tests/specs/campaigns/auto-validation/01-empty-name.spec.ts
+
+# من غير حدث ➜ "يجب اختيار الحدث"
+npx playwright test tests/specs/campaigns/auto-validation/02-no-event.spec.ts
+
+# الفترة الزمنية سالبة (أيام / ساعات / دقايق)
+npx playwright test tests/specs/campaigns/auto-validation/03-negative-delay.spec.ts
+
+# الفترة الزمنية فاضية (أيام / ساعات / دقايق)
+npx playwright test tests/specs/campaigns/auto-validation/04-empty-delay.spec.ts
+
+# ساعات أكبر من 23 / دقايق أكبر من 59 ➜ بتتحول صح في الملخص
+npx playwright test tests/specs/campaigns/auto-validation/05-delay-conversion.spec.ts
+
+# من غير قالب ➜ "يجب اختيار قالب"
+npx playwright test tests/specs/campaigns/auto-validation/06-no-template.spec.ts
+```
+
+> أي طلب إنشاء للـ API بيتقفل من التيست ➜ مفيش داتا بتتعمل على الأكونت.
 
 ### 🔎 Manual Filters (فلاتر الحملات اليدوية)
 
@@ -568,6 +748,66 @@ npx playwright test tests/specs/templates/manage -g "edit template"
 npx playwright test tests/specs/templates/manage -g "delete button"
 ```
 
+### ❌ 📝 Validation (إنشاء قالب ببيانات غلط)
+
+```bash
+# الفولدر كله
+npx playwright test tests/specs/templates/create-validation
+
+# الاسم فاضي ➜ "يرجى إدخال اسم القالب"
+npx playwright test tests/specs/templates/create-validation/01-empty-name.spec.ts
+
+# نص الرسالة فاضي ➜ "يرجى إدخال نص الرسالة"
+npx playwright test tests/specs/templates/create-validation/02-empty-body.spec.ts
+
+# الاسم والرسالة مسافات بس ➜ مرفوضين
+npx playwright test tests/specs/templates/create-validation/03-spaces-only.spec.ts
+
+# Header نص وفاضي ➜ رسالة مفهومة (🐞 Bug)
+npx playwright test tests/specs/templates/create-validation/04-empty-header.spec.ts
+
+# Header صورة من غير رفع ملف ➜ رسالة مفهومة (🐞 Bug)
+npx playwright test tests/specs/templates/create-validation/05-image-missing.spec.ts
+
+# Header فيديو من غير رفع ملف ➜ رسالة مفهومة (🐞 Bug)
+npx playwright test tests/specs/templates/create-validation/06-video-missing.spec.ts
+
+# Header ملف PDF من غير رفع ملف ➜ رسالة مفهومة (🐞 Bug)
+npx playwright test tests/specs/templates/create-validation/07-file-missing.spec.ts
+
+# ملف txt مكان صورة ➜ "نوع الملف غير مدعوم"
+npx playwright test tests/specs/templates/create-validation/08-image-wrong-type.spec.ts
+
+# ملف txt مكان فيديو ➜ "نوع الملف غير مدعوم"
+npx playwright test tests/specs/templates/create-validation/09-video-wrong-type.spec.ts
+
+# ملف txt مكان PDF ➜ "نوع الملف غير مدعوم"
+npx playwright test tests/specs/templates/create-validation/10-file-wrong-type.spec.ts
+
+# صورة أكبر من 5 ميجا ➜ "الملف كبير جدًا"
+npx playwright test tests/specs/templates/create-validation/11-image-too-large.spec.ts
+
+# فيديو أكبر من 16 ميجا ➜ "الملف كبير جدًا"
+npx playwright test tests/specs/templates/create-validation/12-video-too-large.spec.ts
+
+# أقصى عدد حروف (Header 60 / الرسالة 1024 / التذييل 60)
+npx playwright test tests/specs/templates/create-validation/13-max-lengths.spec.ts
+
+# متغير مع كلام قليل ➜ "عدد المتغيرات كبير مقارنة بطول الرسالة"
+npx playwright test tests/specs/templates/create-validation/14-too-many-variables.spec.ts
+
+# زر من غير نص ➜ مرفوض
+npx playwright test tests/specs/templates/create-validation/15-button-empty-text.spec.ts
+
+# زر رابط بقيمة فاضية / مش رابط ➜ رسالة خطأ (🐞 Bug)
+npx playwright test tests/specs/templates/create-validation/16-button-invalid-url.spec.ts
+
+# اسم موجود بالفعل ➜ 422
+npx playwright test tests/specs/templates/create-validation/17-duplicate-name.spec.ts
+```
+
+> أي طلب إنشاء للـ API بيتقفل من التيست ➜ مفيش داتا بتتعمل على الأكونت. (ما عدا 17: السيرفر بيرفض الاسم المكرر)
+
 ---
 
 ## 📢 Ads
@@ -575,6 +815,33 @@ npx playwright test tests/specs/templates/manage -g "delete button"
 ```bash
 npx playwright test tests/specs/ads/createAd.spec.ts
 ```
+
+### ❌ 📢 Validation (إنشاء إعلان ببيانات غلط)
+
+```bash
+# الفولدر كله
+npx playwright test tests/specs/ads/create-validation
+
+# من غير صورة ➜ "صورة الإعلان مطلوبة"
+npx playwright test tests/specs/ads/create-validation/01-no-image.spec.ts
+
+# ملف txt مكان الصورة ➜ مش بيتقبل (🐞 Bug)
+npx playwright test tests/specs/ads/create-validation/02-image-wrong-type.spec.ts
+
+# صورة أكبر من 2 ميجا ➜ رسالة الحجم
+npx playwright test tests/specs/ads/create-validation/03-image-too-large.spec.ts
+
+# محتوى الإعلان فاضي (العنوان / النص / الزر)
+npx playwright test tests/specs/ads/create-validation/04-content-empty.spec.ts
+
+# صفحة الإتمام فاضية (العنوان / النص / كود الخصم)
+npx playwright test tests/specs/ads/create-validation/05-completion-empty.spec.ts
+
+# ظهور الإعلان فاضي (الثواني / عدد مرات الغلق)
+npx playwright test tests/specs/ads/create-validation/06-appearance-empty.spec.ts
+```
+
+> أي طلب إنشاء للـ API بيتقفل من التيست ➜ مفيش داتا بتتعمل على الأكونت.
 
 ### 🔎 Ads Filters (فلاتر الإعلانات + البحث)
 
@@ -611,6 +878,33 @@ Remove-Item Env:CUSTOMERS_COUNT
 > الأسماء `Auto Customer <stamp>_M01` (ذكر) و `Auto Customer <stamp>_F01` (انثي). النوع بيتكتب "ذكر" أو "انثي" بس.
 > بعد الرفع التيست بيدوّر بالـ stamp
 > ويتأكد من العدد الكلي ونوع كل عميل. العملاء دول **مش بيتمسحوا** في التنضيف التلقائي، فبيفضلوا على الحساب.
+
+### ❌ 👥 Validation (رفع ملف عملاء غلط)
+
+```bash
+# الفولدر كله
+npx playwright test tests/specs/customers/upload-validation
+
+# من غير ملف ➜ زرار تأكيد مقفول
+npx playwright test tests/specs/customers/upload-validation/01-no-file.spec.ts
+
+# ملف من غير أعمدة القالب (csv / txt) ➜ "رؤوس الأعمدة الناقصة"
+npx playwright test tests/specs/customers/upload-validation/02-wrong-columns.spec.ts
+
+# ملف xlsx تالف ➜ رسالة مفهومة (🐞 Bug)
+npx playwright test tests/specs/customers/upload-validation/03-corrupted-file.spec.ts
+
+# ملف فاضي (0 KB) ➜ 422
+npx playwright test tests/specs/customers/upload-validation/04-empty-file.spec.ts
+
+# ملف أكبر من 5MB ➜ مرفوض بسبب الحجم (🐞 Bug)
+npx playwright test tests/specs/customers/upload-validation/05-above-max-size.spec.ts
+
+# إلغاء بعد اختيار ملف ➜ مفيش رفع
+npx playwright test tests/specs/customers/upload-validation/06-cancel.spec.ts
+```
+
+> الملفات الغلط بتوصل للسيرفر وهو اللي بيرفضها، ومفيش فيها أي عميل ➜ مفيش حد بيتضاف.
 
 ### 🔎 Customers Filters (فلاتر العملاء + البحث)
 

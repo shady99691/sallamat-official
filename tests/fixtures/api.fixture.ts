@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { test as base, expect } from '@playwright/test';
 import { SallamatApi, getApiToken, json } from '../utils/apiClient';
+import type { TestFile } from '../utils/testFiles';
 
 /**
  * Fixture لتستات الـ API (tests/specs/api):
@@ -172,8 +173,8 @@ export const apiAdTitle = () => `Auto Ad API ${Date.now()} ${Math.floor(1000 + M
 const AD_IMAGE = path.resolve('tests/assets/ad-image.png');
 
 /** الحقول المطلوبة كلها (multipart) – أي حقل ممكن يتغيّر أو يتشال بـ overrides (undefined = يتشال) */
-export function adFields(overrides: Record<string, string | number | undefined> = {}) {
-    const base: Record<string, string | number | { name: string; mimeType: string; buffer: Buffer }> = {
+export function adFields(overrides: Record<string, string | number | TestFile | undefined> = {}) {
+    const base: Record<string, string | number | TestFile> = {
         photo: { name: 'ad-image.png', mimeType: 'image/png', buffer: fs.readFileSync(AD_IMAGE) },
         template: 'default',
         trigger_type_appear: 'scroll',

@@ -15,10 +15,13 @@ test.describe('Ads – Search', () => {
 
         await adsList.search(keyword);
         await expect(adsList.searchInput).toHaveValue(keyword);
-        await expect.poll(() => adsList.getCardsCount()).toBeGreaterThan(0);
-        for (const ad of await adsList.getCards()) {
-            expect(ad.title, `Ad "${ad.title}" does not match "${keyword}"`).toContain(keyword);
-        }
+        // الكروت بتتحدث بعد رد الـ API بلحظة ➜ بنستنى لحد ما اللي مش مطابق يختفي
+        await expect
+            .poll(async () => (await adsList.getCards()).map((ad) => ad.title).filter((t) => !t.includes(keyword)), {
+                message: `Ads that don't match "${keyword}" are still shown`,
+            })
+            .toEqual([]);
+        expect(await adsList.getCardsCount()).toBeGreaterThan(0);
         await adsList.printCards(`Search "${keyword}"`);
     });
 

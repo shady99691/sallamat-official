@@ -68,6 +68,8 @@ export default defineConfig({
   reporter: [
     ['list'],
     ['html', { outputFolder: 'playwright-report', open: process.env.CI ? 'never' : 'always' }],
+    /* تسجيل البجز في bug-reports/runs (BUG_REPORT=1 بس ➜ npm run test:all) */
+    ['./tests/utils/bugReporter.ts'],
     /* في آخر كل رن: تنضيف الداتا اللي التستات عملتها (CLEANUP=0 ➜ يطفيه، CLEANUP_DRY_RUN=1 ➜ يطبع بس) */
     ['./tests/utils/cleanupReporter.ts'],
     /* على GitHub Actions بس: github ➜ التست اللي وقع بيظهر على سطره في الكود، json ➜ ملخص الرن (.github/scripts/test-summary.js) */

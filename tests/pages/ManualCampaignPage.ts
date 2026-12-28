@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { BasePage } from './BasePage';
+import { BASE_URL } from '../utils/env';
 import { ApprovedTemplatePicker } from './ApprovedTemplatePicker';
 
 export class ManualCampaignPage extends BasePage {
@@ -49,6 +50,27 @@ export class ManualCampaignPage extends BasePage {
     }
 
     // ============= Actions =============
+    /** فتح صفحة إنشاء الحملة مباشرة */
+    async openCreatePage() {
+        await this.page.goto(`${BASE_URL}/manual-campaigns/create-campaign`, { waitUntil: 'domcontentloaded' });
+        await expect(this.campaignNameInput).toBeVisible({ timeout: 30000 });
+        await this.page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
+    }
+
+    /** الاسم ➜ التالي ➜ خطوة الجمهور ➜ تاب (المجموعات / أرقام محددة) */
+    async openAudienceStep(name: string, tab?: 'المجموعات' | 'أرقام محددة') {
+        await this.fillCampaignName(name);
+        await this.clickNext();
+        await expect(this.audienceCheckboxes.first()).toBeVisible({ timeout: 20000 });
+        if (tab) await this.page.getByRole('button', { name: tab, exact: true }).click();
+    }
+
+    get delayInput(): Locator { return this.page.locator('#delay-input'); }
+    get publishDateInput(): Locator { return this.page.locator('input[id^="publish_date"]'); }
+    get saveDraftButton(): Locator { return this.page.getByRole('button', { name: 'حفظ كمسودة', exact: true }); }
+    get phoneInput(): Locator { return this.page.locator('main').last().locator('input[type=tel]'); }
+    get addPhoneButton(): Locator { return this.page.getByRole('button', { name: 'إضافة', exact: true }); }
+
     async openManualCampaigns() {
         await expect(this.manualCampaignsLink).toBeVisible();
         await this.manualCampaignsLink.click();

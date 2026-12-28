@@ -6,6 +6,16 @@ import { formatApiCall } from './apiLogFormat';
  * للـ API tests (request context): بيبعت الـ request ويطبعه في التيرمنال
  * بنفس شكل الـ UI tests (Payload / Response) ويضيفه للريبورت.
  */
+/** الملفات في الـ multipart ➜ سطر بالاسم والنوع والحجم، بدل ما محتوى الملف كله يتطبع بايت بايت */
+function describeFiles(body: Record<string, unknown>): Record<string, unknown> {
+    return Object.fromEntries(Object.entries(body).map(([k, v]) => {
+        const file = v as { name?: string; mimeType?: string; buffer?: unknown } | null | undefined;
+        return Buffer.isBuffer(file?.buffer)
+            ? [k, `📎 ${file.name} (${file.mimeType}, ${(file.buffer.length / 1024).toFixed(1)} KB)`]
+            : [k, v];
+    }));
+}
+
 export async function sendAndLog(
     label: string,
     method: string,
@@ -33,7 +43,7 @@ export async function sendAndLog(
             status: effective,
             statusText: effective !== httpStatus ? `(server sent ${httpStatus})` : res.statusText(),
             timeMs: elapsed,
-            requestBody: requestBody ? JSON.stringify(requestBody) : undefined,
+            requestBody: requestBody ? JSON.stringify(describeFiles(requestBody)) : undefined,
             requestContentType: 'application/json',
             responseText: text,
             resultLine: verdict ? `Result: ${verdict.ok ? '✅ SUCCESS' : '❌ FAILED'} – ${verdict.reason}` : undefined,
