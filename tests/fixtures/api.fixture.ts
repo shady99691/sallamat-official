@@ -35,7 +35,7 @@ export async function createGroup(api: SallamatApi, name = apiGroupName(), custo
 
 /**
  * id المجموعة اللي اسمها بالظبط كده.
- * 🐞 filter[name] بيرجّع 0 لو النص فيه مسافة (شوف 07-filter-name-with-space) ➜ بندوّر بآخر كلمة (الـ timestamp)
+ * filter[name] كان بيرجّع 0 لو النص فيه مسافة (اتصلح 2026-12-28) ➜ لسه بندوّر بآخر كلمة (الـ timestamp)
  *    وبعدين بنطابق الاسم كامل.
  */
 export async function findGroupId(api: SallamatApi, name: string): Promise<number | undefined> {

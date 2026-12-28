@@ -13,6 +13,7 @@
 | [BUG-03](BUG-03-empty-period-text.md) | The empty-period message doesn't match the documented text | Transactions log | Frontend | Low |
 | [BUG-04](BUG-04-future-dates-selectable.md) | Future dates can be selected in the transactions date range | Transactions log | Frontend | Low |
 | [BUG-05](BUG-05-start-blocked-when-balance-covers-one-message.md) | A manual campaign can't start when the balance covers one message but not the total cost | Manual campaigns | Frontend (backend to confirm) | High |
+| [BUG-06](BUG-06-pending-status-label-mismatch.md) | Pending top-ups have one name in the status filter and another on the card (found 2026-12-28) | Transactions log | Frontend | Low |
 
 ## Questions for the team (not bugs yet)
 - **Pending top-ups on the wallet page:** a top-up with status "قيد المعالجة" shows in سجل المعاملات but not in **آخر المعاملات** on the wallet page. Is that intended?
