@@ -77,6 +77,9 @@ npm run test:all -- tests/specs/templates
 | `npm run test:wallet:transactions` | المحفظة: سجل المعاملات |
 | `npm run test:wallet:manual` | المحفظة: الحملات اليدوية |
 | `npm run test:wallet:auto` | المحفظة: الحملات التلقائية |
+| `npm run test:chats` | محادثات واتساب كلها: UI + API (dev) |
+| `npm run test:chats:ui` | محادثات واتساب: الواجهة |
+| `npm run test:chats:api` | محادثات واتساب: الـ API |
 
 ### 🔌 API
 
@@ -116,9 +119,9 @@ npm run test:all -- tests/specs/templates
 
 | Tag | يعني إيه |
 |---|---|
-| `@smoke` | الأساسيات (17 تست – حوالي دقيقتين): **UI (10)** لوجين، بحث الحملات/العملاء/الإعلانات، المحفظة والشحن والسجل ونوافذ تأكيد الحملات + **API (7)** بيانات التاجر، ليستات العملاء والمجموعات والقوالب والحملات اليدوية والتلقائية، ملخص الإحصائيات. مفيش إرسال ولا داتا جديدة |
+| `@smoke` | الأساسيات (20 تست – حوالي دقيقتين): **UI (12)** لوجين، بحث الحملات/العملاء/الإعلانات، المحفظة والشحن والسجل ونوافذ تأكيد الحملات، وفتح محادثة واتساب وإرسال رسالة (محاكاة) + **API (8)** بيانات التاجر، ليستات العملاء والمجموعات والقوالب والحملات اليدوية والتلقائية، ملخص الإحصائيات، محادثات واتساب. مفيش إرسال ولا داتا جديدة |
 | `@bug` | تستات البجز المعروفة – بتقع أحمر لحد ما البج يتصلح |
-| `@spend` | بيصرف فلوس حقيقية (Skipped من غير `ALLOW_SPEND=1`) |
+| `@spend` | بيصرف فلوس حقيقية أو بيبعت رسالة واتساب حقيقية (Skipped من غير `ALLOW_SPEND=1`) |
 | `@payment` | بيبدأ عملية شحن حقيقية لحد صفحة Shopify (مش بيدفع) |
 
 ```bash
@@ -197,7 +200,7 @@ gh run download --name playwright-report-smoke
 
 ## 🌐 البيئات
 
-المشروع كله على **demo**، وفولدر المحفظة (`tests/specs/wallet`) بس على **dev** – الروابط في `tests/utils/env.ts`.
+المشروع كله على **demo**، وفولدر المحفظة (`tests/specs/wallet`) ومحادثات واتساب (`tests/specs/whatsapp-chats`) بس على **dev** – الروابط في `tests/utils/env.ts`.
 
 ```powershell
 # المشروع على بيئة تانية
@@ -1252,6 +1255,311 @@ npx playwright test tests/specs/wallet/auto-campaigns/04-activate-no-deduction.s
 
 ---
 
+## 💬 WhatsApp Chats (محادثات WhatsApp Official – dev)
+
+> على بيئة الـ **dev** بأكونت المحفظة (`walletUser`). تغطية الريكويرمنت حالة بحالة: [tests/specs/whatsapp-chats/README.md](tests/specs/whatsapp-chats/README.md)
+>
+> 🛑 مفيش رسالة واتساب حقيقية بتتبعت في الرن العادي: الإرسال في تستات الـ UI محاكاة. تستات `@spend` (3) بتبعت رسالة حقيقية لرقم التستات بس، وSkipped من غير `ALLOW_SPEND=1`.
+>
+> 📱 لازم يكون فيه محادثة مع رقم التستات (`recipientPhone`). لو مفيش، ابعت من الموبايل رسالة لرقم المتجر.
+
+```bash
+# الكل (91 ملف)
+npm run test:chats
+
+# الواجهة بس / الـ API بس
+npm run test:chats:ui
+npm run test:chats:api
+```
+
+```powershell
+# الإرسال الحقيقي (رسالة لكل تيست على رقم التستات)
+$env:ALLOW_SPEND="1"; npx playwright test tests/specs/whatsapp-chats --grep "@spend"; Remove-Item Env:ALLOW_SPEND
+```
+
+### 🖥️ محادثات واتساب – UI
+
+```bash
+# فتح الصفحة من القايمة (UC-1 خطوة 1 و 4)
+npx playwright test tests/specs/whatsapp-chats/ui/01-page-opens.spec.ts
+
+# حالة الاتصال والرقم وآخر تحديث ناجح = الـ API (UC-1 خطوة 2)
+npx playwright test tests/specs/whatsapp-chats/ui/02-connection-status.spec.ts
+
+# بيانات كل محادثة في القائمة = الـ API (UC-1 خطوة 6)
+npx playwright test tests/specs/whatsapp-chats/ui/03-list-item-data.spec.ts
+
+# عميل من غير اسم ➜ رقمه بيظهر مكان الاسم (UC-1 خطوة 6)
+npx playwright test tests/specs/whatsapp-chats/ui/04-customer-without-name.spec.ts
+
+# عدد الرسائل غير المقروءة منفصل عن عدد المحادثات غير المقروءة (UC-1 خطوة 5)
+npx playwright test tests/specs/whatsapp-chats/ui/05-unread-counters.spec.ts
+
+# تبويب "غير مقروءة" بيعرض غير المقروءة بس، و"الكل" بيرجّع الكل (UC-1 خطوة 4 و 7)
+npx playwright test tests/specs/whatsapp-chats/ui/06-unread-tab.spec.ts
+
+# البحث بالاسم وبجزء من الرقم (UC-1 خطوة 7)
+npx playwright test tests/specs/whatsapp-chats/ui/07-search.spec.ts
+
+# بحث من غير نتايج ➜ "لا توجد نتائج." و"مسح الكل" بيرجّع القائمة (Alternative 3)
+npx playwright test tests/specs/whatsapp-chats/ui/08-search-no-results.spec.ts
+
+# فلتر حالة النافذة: داخل / خارج (UC-1 خطوة 7)
+npx playwright test tests/specs/whatsapp-chats/ui/09-window-filter.spec.ts
+
+# فلتر المؤرشفة، والمؤرشفة مش بتظهر في "الكل" (UC-1 خطوة 7)
+npx playwright test tests/specs/whatsapp-chats/ui/10-archived-filter.spec.ts
+
+# مفيش محادثات خالص ➜ "لا توجد محادثات." (Alternative 4)
+npx playwright test tests/specs/whatsapp-chats/ui/11-empty-state.spec.ts
+
+# النزول في القائمة بيحمّل باقي المحادثات
+npx playwright test tests/specs/whatsapp-chats/ui/12-load-more-conversations.spec.ts
+
+# فتح محادثة: الاسم والرقم وحالة النافذة والوقت المتبقي (UC-1 خطوة 8)
+npx playwright test tests/specs/whatsapp-chats/ui/13-open-conversation.spec.ts
+
+# سجل الرسائل = الـ API: الترتيب (الأقدم فوق) والمحتوى والوقت والحالة (UC-1 خطوة 8)
+npx playwright test tests/specs/whatsapp-chats/ui/14-messages-match-api.spec.ts
+
+# كل حالات الرسالة الصادرة بتظهر بالاسم الصح، والواردة من غير حالة (UC-1: مؤشر حالة الرسالة)
+npx playwright test tests/specs/whatsapp-chats/ui/15-message-statuses.spec.ts
+
+# تفاصيل الرسالة: الحالة وأوقاتها، ومن غير وقت قراءة لو حدث القراءة موصلش (UC-1 خطوة 10)
+npx playwright test tests/specs/whatsapp-chats/ui/16-message-details.spec.ts
+
+# تفاصيل رسالة فاشلة: وقت الفشل وسببه وكود الخطأ (UC-1: تفاصيل الرسالة)
+npx playwright test tests/specs/whatsapp-chats/ui/17-failed-message-details.spec.ts
+
+# تحميل مرفق من المحادثة (UC-1: عارض المرفق)
+npx playwright test tests/specs/whatsapp-chats/ui/18-attachment-download.spec.ts
+
+# مرفق مش راضي يتحمّل ➜ رسالة على المرفق بس، وباقي المحادثة سليمة (Alternative 9)
+npx playwright test tests/specs/whatsapp-chats/ui/19-attachment-failed.spec.ts
+
+# تحميل الرسائل الأقدم لما نطلع لفوق (UC-1: سجل الرسائل)
+npx playwright test tests/specs/whatsapp-chats/ui/20-load-older-messages.spec.ts
+
+# لينك محادثة مش موجودة ➜ "تعذر عرض المحادثة حاليا" (Alternative 10)
+npx playwright test tests/specs/whatsapp-chats/ui/21-unavailable-conversation.spec.ts
+
+# فشل تحميل الرسائل ➜ رسالة + "إعادة المحاولة" بترجّع الرسائل (Alternative 9)
+npx playwright test tests/specs/whatsapp-chats/ui/22-messages-load-failure.spec.ts
+
+# فتح محادثة غير مقروءة بيخليها مقروءة ويقلل العداد (UC-1 خطوة 9)
+npx playwright test tests/specs/whatsapp-chats/ui/23-open-marks-read.spec.ts
+
+# "تحديد كغير مقروءة" (UC-1 خطوة 14)
+npx playwright test tests/specs/whatsapp-chats/ui/24-mark-unread.spec.ts
+
+# أرشفة وإلغاء أرشفة على الـ backend الحقيقي (UC-1 خطوة 14 و 17)
+npx playwright test tests/specs/whatsapp-chats/ui/25-archive-unarchive.spec.ts
+
+# فشل الأرشفة ➜ رسالة خطأ والمحادثة تفضل مكانها
+npx playwright test tests/specs/whatsapp-chats/ui/26-action-failure.spec.ts
+
+# لوحة تفاصيل العميل = الـ API، وقفلها (UC-1: معلومات العميل)
+npx playwright test tests/specs/whatsapp-chats/ui/27-customer-details.spec.ts
+
+# رقم مش عميل في المتجر ➜ "لا توجد بيانات متاحة لهذا العميل"
+npx playwright test tests/specs/whatsapp-chats/ui/28-customer-without-data.spec.ts
+
+# الحساب غير متصل: المحادثات بتفضل ظاهرة والإرسال مقفول و"إعادة الاتصال" ظاهر (Alternative 1)
+npx playwright test tests/specs/whatsapp-chats/ui/29-disconnected.spec.ts
+
+# تعذر التحديث: آخر بيانات محفوظة بتفضل + رسالة + "إعادة المحاولة" (Alternative 2)
+npx playwright test tests/specs/whatsapp-chats/ui/30-refresh-failed.spec.ts
+
+# خارج نافذة الـ 24 ساعة: الرسالة الحرة والمرفقات مقفولين والقالب متاح (UC-1 خطوة 11 / Alternative 5)
+npx playwright test tests/specs/whatsapp-chats/ui/31-window-closed.spec.ts
+
+# النافذة خلصت والتاجر بيكتب: الإرسال بيقف والنص مش بيضيع (Alternative 6)
+npx playwright test tests/specs/whatsapp-chats/ui/32-window-expires-while-typing.spec.ts
+
+# السيرفر بيرفض الإرسال لأن النافذة خلصت لحظة التنفيذ (UC-2 Alternative 2)
+npx playwright test tests/specs/whatsapp-chats/ui/33-window-expired-on-send.spec.ts
+
+# رسالة جديدة بتظهر في المحادثة المفتوحة من غير reload (UC-1 خطوة 15 و 16 / Alternative 7)
+npx playwright test tests/specs/whatsapp-chats/ui/34-new-message-live.spec.ts
+
+# رسالة جديدة بتطلّع المحادثة لأول القائمة وتزوّد العداد (UC-1 خطوة 15)
+npx playwright test tests/specs/whatsapp-chats/ui/35-new-message-reorders-list.spec.ts
+
+# حالة الرسالة بتتحدث لوحدها: تم الإرسال ➜ التسليم ➜ القراءة، ومن غير تكرار (UC-2 Alternative 9)
+npx playwright test tests/specs/whatsapp-chats/ui/36-status-updates-live.spec.ts
+
+# زرار الإرسال مقفول لو الرسالة فاضية أو مسافات بس (UC-2 خطوة 7)
+npx playwright test tests/specs/whatsapp-chats/ui/37-send-disabled-empty.spec.ts
+
+# إرسال رسالة نصية (الإرسال نفسه محاكاة) (UC-2 خطوة 6 ➜ 11)
+npx playwright test tests/specs/whatsapp-chats/ui/38-send-text.spec.ts
+
+# إضافة Emoji للرسالة (UC-2: Emoji Picker)
+npx playwright test tests/specs/whatsapp-chats/ui/39-emoji.spec.ts
+
+# نص أطول من 4096 حرف ➜ تنبيه بالعدد والإرسال مقفول (UC-2 خطوة 7)
+npx playwright test tests/specs/whatsapp-chats/ui/40-text-too-long.spec.ts
+
+# نوع ملف مش مدعوم ➜ "نوع الملف غير مدعوم." ومش بيترفق (UC-2 Alternative 5)
+npx playwright test tests/specs/whatsapp-chats/ui/41-unsupported-file.spec.ts
+
+# صورة أكبر من 5 ميجا ➜ "حجم الملف يتجاوز الحد المسموح." (UC-2 Alternative 5)
+npx playwright test tests/specs/whatsapp-chats/ui/42-file-too-large.spec.ts
+
+# إرسال ملف مع وصف (الإرسال نفسه محاكاة) (UC-2 خطوة 6)
+npx playwright test tests/specs/whatsapp-chats/ui/43-send-attachment.spec.ts
+
+# إزالة المرفق قبل الإرسال
+npx playwright test tests/specs/whatsapp-chats/ui/44-remove-attachment.spec.ts
+
+# نتيجة الإرسال مش معروفة: "غير مؤكد"، ومفيش إعادة تلقائية (UC-2 Alternative 7)
+npx playwright test tests/specs/whatsapp-chats/ui/45-send-unconfirmed.spec.ts
+
+# الضغط المتكرر أثناء الإرسال ➜ طلب واحد بس (UC-2: Sending indicator)
+npx playwright test tests/specs/whatsapp-chats/ui/46-no-double-send.spec.ts
+
+# "إعادة الإرسال" لرسالة فاشلة (UC-1 / UC-2: زرار إعادة الإرسال)
+npx playwright test tests/specs/whatsapp-chats/ui/47-resend-failed.spec.ts
+
+# قايمة القوالب المعتمدة والبحث فيها (UC-2 خطوة 13)
+npx playwright test tests/specs/whatsapp-chats/ui/48-template-list.spec.ts
+
+# مفيش قوالب معتمدة ➜ رسالة + الرجوع للمحادثة (UC-2 Alternative 3)
+npx playwright test tests/specs/whatsapp-chats/ui/49-no-templates.spec.ts
+
+# معاينة القالب ببيانات العميل الفعلية (UC-2 خطوة 16)
+npx playwright test tests/specs/whatsapp-chats/ui/50-template-preview.spec.ts
+
+# متغير ناقص في بيانات العميل ➜ التاجر لازم يكمّله قبل الإرسال (UC-2 خطوة 17)
+npx playwright test tests/specs/whatsapp-chats/ui/51-template-missing-values.spec.ts
+
+# إرسال قالب والنافذة مقفولة (الإرسال نفسه محاكاة) (UC-2 خطوة 19 ➜ 21)
+npx playwright test tests/specs/whatsapp-chats/ui/52-send-template.spec.ts
+
+# القالب بقى مش معتمد قبل الإرسال ➜ مرفوض برسالة واضحة (UC-2 Alternative 4)
+npx playwright test tests/specs/whatsapp-chats/ui/53-template-no-longer-approved.spec.ts
+
+# محادثة على رقم واتساب قديم: قراءة بس ومفيش إرسال
+npx playwright test tests/specs/whatsapp-chats/ui/54-other-number-read-only.spec.ts
+
+# إرسال نص حقيقي من الصفحة لرقم التستات (UC-2 كاملة)
+npx playwright test tests/specs/whatsapp-chats/ui/55-send-text-real.spec.ts
+```
+
+### 🔌 محادثات واتساب – API
+
+```bash
+# GET /conversations/summary (UC-1 خطوة 2 و 5)
+npx playwright test tests/specs/whatsapp-chats/api/01-summary.spec.ts
+
+# قائمة المحادثات (UC-1 خطوة 6)
+npx playwright test tests/specs/whatsapp-chats/api/02-list.spec.ts
+
+# الترتيب حسب آخر رسالة، الأحدث الأول (Business Rules)
+npx playwright test tests/specs/whatsapp-chats/api/03-sorting.spec.ts
+
+# محادثة واحدة بس لكل رقم (Business Rules: منع السجلات المكررة)
+npx playwright test tests/specs/whatsapp-chats/api/04-no-duplicate-conversations.spec.ts
+
+# تبويب "غير مقروءة": غير المقروءة بس، ومن غير المؤرشفة (Business Rules)
+npx playwright test tests/specs/whatsapp-chats/api/05-unread-tab.spec.ts
+
+# فلتر نافذة الـ 24 ساعة: open / closed (UC-1 خطوة 7)
+npx playwright test tests/specs/whatsapp-chats/api/06-window-filter.spec.ts
+
+# البحث بالاسم أو الرقم، ولو جزء منه (UC-1: "يدعم البحث الجزئي")
+npx playwright test tests/specs/whatsapp-chats/api/07-search.spec.ts
+
+# بحث من غير نتايج ➜ list فاضية (Alternative 3)
+npx playwright test tests/specs/whatsapp-chats/api/08-search-no-results.spec.ts
+
+# قيم فلاتر غلط ➜ 422 برسالة واضحة
+npx playwright test tests/specs/whatsapp-chats/api/09-invalid-filters.spec.ts
+
+# الـ pagination: عدد العناصر في الصفحة، وصفحة بعد الآخر ➜ فاضية
+npx playwright test tests/specs/whatsapp-chats/api/10-pagination.spec.ts
+
+# محادثة مش موجودة ➜ 404 "تعذر عرض المحادثة حاليا" (Alternative 10)
+npx playwright test tests/specs/whatsapp-chats/api/11-missing-conversation.spec.ts
+
+# سجل الرسائل: الأحدث الأول ومن غير تكرار (UC-1 خطوة 8)
+npx playwright test tests/specs/whatsapp-chats/api/12-messages.spec.ts
+
+# تحميل الرسائل الأقدم: before = next_before (UC-1: "تحميل الرسائل الأقدم عند الحاجة")
+npx playwright test tests/specs/whatsapp-chats/api/13-messages-paging.spec.ts
+
+# limit غلط في سجل الرسائل ➜ 422
+npx playwright test tests/specs/whatsapp-chats/api/14-messages-invalid-limit.spec.ts
+
+# أوقات حالات الرسالة منطقية (UC-1 خطوة 10)
+npx playwright test tests/specs/whatsapp-chats/api/15-message-status-timeline.spec.ts
+
+# الرسالة الفاشلة معاها كود الخطأ من Meta ووقت الفشل (UC-1 / UC-2 Alternative 6)
+npx playwright test tests/specs/whatsapp-chats/api/16-failed-message-error.spec.ts
+
+# تحميل مرفق: الملف بيرجع بنفس الحجم، ومن غير توكن ➜ 401
+npx playwright test tests/specs/whatsapp-chats/api/17-media-download.spec.ts
+
+# تفاصيل العميل وسجل طلباته (UC-1: لوحة معلومات العميل)
+npx playwright test tests/specs/whatsapp-chats/api/18-customer-details.spec.ts
+
+# تحديد كغير مقروءة / مقروءة وتحديث العداد (UC-1 خطوة 9 و 14)
+npx playwright test tests/specs/whatsapp-chats/api/19-read-unread.spec.ts
+
+# أرشفة وإلغاء الأرشفة (UC-1 خطوة 14 و 17)
+npx playwright test tests/specs/whatsapp-chats/api/20-archive.spec.ts
+
+# الأرشفة مش بتمسح سجل الرسائل (Business Rules)
+npx playwright test tests/specs/whatsapp-chats/api/21-archive-keeps-messages.spec.ts
+
+# المؤرشفة مش بتظهر في "غير مقروءة" ولا بتتحسب في العداد (Business Rules)
+npx playwright test tests/specs/whatsapp-chats/api/22-archived-not-in-unread.spec.ts
+
+# القوالب المتاحة للإرسال معتمدة بس (UC-2 خطوة 13)
+npx playwright test tests/specs/whatsapp-chats/api/23-templates-approved.spec.ts
+
+# البحث عن قالب بالاسم (UC-2 خطوة 13)
+npx playwright test tests/specs/whatsapp-chats/api/24-templates-search.spec.ts
+
+# معاينة القالب ببيانات العميل الفعلية (UC-2 خطوة 16)
+npx playwright test tests/specs/whatsapp-chats/api/25-template-preview.spec.ts
+
+# قالب مش متاح: المعاينة 404 والإرسال 409 (UC-2 Alternative 4)
+npx playwright test tests/specs/whatsapp-chats/api/26-template-unavailable.spec.ts
+
+# رسالة نصية غلط ➜ 422 ومفيش إرسال (UC-2 خطوة 7)
+npx playwright test tests/specs/whatsapp-chats/api/27-text-validation.spec.ts
+
+# مرفق غلط ➜ مرفوض ومفيش رسالة بتتسجل (UC-2 Alternative 5)
+npx playwright test tests/specs/whatsapp-chats/api/28-media-validation.spec.ts
+
+# إرسال قالب من غير اختيار قالب ➜ 422
+npx playwright test tests/specs/whatsapp-chats/api/29-template-validation.spec.ts
+
+# إرسال لمحادثة مش موجودة ➜ 404
+npx playwright test tests/specs/whatsapp-chats/api/30-send-missing-conversation.spec.ts
+
+# إعادة الإرسال: رسالة مش موجودة 404، ومن غير client_message_id ➜ 422 (UC-2: إعادة الإرسال)
+npx playwright test tests/specs/whatsapp-chats/api/31-resend-validation.spec.ts
+
+# GET /updates: التغيير بيوصل للصفحة من غير reload (UC-1 خطوة 16)
+npx playwright test tests/specs/whatsapp-chats/api/32-updates.spec.ts
+
+# GET /updates بـ cursor غلط ➜ 422
+npx playwright test tests/specs/whatsapp-chats/api/33-updates-invalid-cursor.spec.ts
+
+# من غير توكن ➜ 401 على كل الـ endpoints
+npx playwright test tests/specs/whatsapp-chats/api/34-no-token.spec.ts
+
+# إرسال نص حقيقي لرقم التستات (UC-2 خطوة 9 ➜ 11)
+npx playwright test tests/specs/whatsapp-chats/api/35-send-text-real.spec.ts
+
+# إرسال قالب حقيقي، والقالب مش بيمدد نافذة الـ 24 ساعة (UC-2 Business Rules)
+npx playwright test tests/specs/whatsapp-chats/api/36-send-template-real.spec.ts
+```
+
+---
+
 ## 🚀 الأداء (JMeter)
 
 > محتاج Java و JMeter 5.6.3. الأوامر دي بتتكتب في **PowerShell** من فولدر المشروع. التفاصيل في `README.md`.
@@ -1472,6 +1780,7 @@ $env:ARABIC_RAW="1"; npx playwright test tests/specs/customers/uploadCustomers.s
 | الإعدادات (تغيير كلمة السر كله) | `tests/specs/settings` |
 | تغيير كلمة السر (ناجح) | `tests/specs/settings/change-password/01-change-password.spec.ts` |
 | المحفظة كلها (أكونت المحفظة) | `tests/specs/wallet` |
+| محادثات واتساب (UI + API) | `tests/specs/whatsapp-chats` |
 | سجل المعاملات | `tests/specs/wallet/transactions` |
 | الحملات بالمحفظة (يدوية) | `tests/specs/wallet/manual-campaigns` |
 | ملف معين | `tests/specs/customers/filters/04-campaign.spec.ts` |

@@ -18,3 +18,6 @@ export const WALLET_BASE_URL = clean(process.env.WALLET_BASE_URL || 'https://dev
  * الافتراضي: نفس بيئة BASE_URL بس على api.  (https://demo.sallamaat.com ➜ https://api.demo.sallamaat.com/api)
  */
 export const API_URL = clean(process.env.API_URL || BASE_URL.replace('://', '://api.') + '/api');
+
+/** backend بيئة المحفظة (dev) ➜ تستات محادثات واتساب (tests/specs/whatsapp-chats) */
+export const WALLET_API_URL = clean(process.env.WALLET_API_URL || WALLET_BASE_URL.replace('://', '://api.') + '/api');

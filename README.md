@@ -365,6 +365,9 @@ sallamat-official/
 | `07-live-preview.spec.ts` | المعاينة اللي على الشمال بتعرض النصوص وإنت بتكتب، ومن غير حفظ مفيش حاجة بتتغير | ❌ |
 | `08-logo-upload.spec.ts` | حذف الشعار (X) ➜ رفع `assets/sample.png` ➜ المعاينة بتتغير ➜ حفظ ➜ `icon_logo` جديد. في الآخر بينزّل نسخة من الشعار الأصلي ويرفعها تاني (نفس الصورة بس بـ URL جديد على السيرفر) | ✅ وبيرجّع |
 
+#### `specs/whatsapp-chats/` – محادثات WhatsApp Official (dev)
+55 ملف في `ui/` و36 في `api/`. التغطية حالة بحالة: [tests/specs/whatsapp-chats/README.md](tests/specs/whatsapp-chats/README.md)
+
 #### `specs/settings/change-password/` – تغيير كلمة السر
 
 الإعدادات ← زرار **تغيير كلمة السر** ← بوب أب فيه: كلمة المرور الحالية، الجديدة، التأكيد ← **تأكيد** (`POST /api/auth/merchant/change-password`).

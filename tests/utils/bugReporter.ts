@@ -88,7 +88,7 @@ export default class BugReporter implements Reporter {
             '| Field | Value |',
             '|---|---|',
             `| **Module** | ${cell(test.parent.title)} |`,
-            `| **Environment** | ${file.includes('/specs/wallet/') ? WALLET_BASE_URL : BASE_URL} |`,
+            `| **Environment** | ${/\/specs\/(wallet|whatsapp-chats)\//.test(file) ? WALLET_BASE_URL : BASE_URL} |`,
             `| **Found on** | ${date} · ${project} |`,
             `| **Automated test** | \`${file}:${test.location.line}\` |`,
             '',
