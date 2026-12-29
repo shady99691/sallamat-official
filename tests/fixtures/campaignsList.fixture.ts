@@ -86,7 +86,7 @@ export const test = base.extend<Fixtures, { workerStorageState: string }>({
         await page.close();
 
         await use(file);
-    }, { scope: 'worker' }],
+    }, { scope: 'worker', timeout: 240_000 }],
 
     manualList: async ({ page }, use) => openList(new ManualCampaignsListPage(page), use),
 

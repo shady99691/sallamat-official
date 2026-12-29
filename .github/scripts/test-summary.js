@@ -41,15 +41,33 @@ const checksOf = (results) => {
       if (start === -1) return '';
       const [, kind, first] = lines[start].match(/^\w+([^:]*):\s*(.*)$/);
       const rest = [];
+      // نص مفتوح (") لسه متقفلش ➜ السطور الفاضية جزء منه (ردود السيرفر ساعات بتبدأ بسطور فاضية)
+      const isOpen = () => {
+        const text = [first, ...rest].join(' ').trim();
+        return text.startsWith('"') && (text.length === 1 || !/(^|[^\\])(\\\\)*"$/.test(text));
+      };
       for (const l of lines.slice(start + 1)) {
+        if (isOpen()) { rest.push(l.trim()); continue; }
         if (!l.trim() || /^(Expected|Received|Timeout|Locator|Call log)\b/.test(l)) break;
         rest.push(l.trim());
       }
       const value = cut([first, ...rest].join(' ').trim());
       return kind.trim() && !/^(string|value)$/.test(kind.trim()) ? `${value} (${kind.trim()})` : value;
     };
-    const expected = pick('Expected');
-    const actual = pick('Received');
+    let expected = pick('Expected');
+    let actual = pick('Received');
+    const call = lines.find((l) => /^expect\(/.test(l)) || '';
+    // toBeUndefined / toBeNull ... مبيكتبوش Expected ➜ ناخده من اسم الـ matcher
+    if (!expected) {
+      const matcher = call.match(/\.(not\.)?toBe(Undefined|Null|Truthy|Falsy|Defined|NaN)\(\)/);
+      if (matcher) expected = (matcher[1] ? 'not ' : '') + matcher[2].toLowerCase();
+    }
+    if (!actual) {
+      // العنصر مش موجود في الصفحة ➜ من غير الـ Locator والـ Call log
+      if (lines.some((l) => /^Error: element\(s\) not found/.test(l))) actual = 'element not found';
+      // not.toBe(x) مبيكتبش Received ➜ القيمة اللي رجعت هي x نفسها
+      else if (/\.not\.toBe\(expected\)/.test(call) && expected.startsWith('not ')) actual = expected.slice(4);
+    }
     // مفيش Expected / Received (diff أو timeout) ➜ نعرض رسالة الـ error نفسها
     const detail = lines.slice(1).map((l) => l.trim()).filter((l) => l && !/^expect\(/.test(l)).join(' ');
     return { check, expected: expected || '-', actual: actual || cut(detail || check) || '-' };

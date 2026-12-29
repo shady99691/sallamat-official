@@ -14,7 +14,7 @@ test.describe('API – Customers @api @bug', () => {
         test.info().annotations.push({ type: 'bug', description: 'POST /import-customers reads a 5.5MB file instead of rejecting it for its size (limit shown in the UI: 5MB)' });
 
         const res = await api.post('/import-customers', undefined, { label: 'POST import (5.5MB csv)', multipart: { file: largeCsv(5.5) } });
-        expect([413, 422], `Got ${res.status()}: the size was not checked`).toContain(res.status());
+        expect(String(res.status()), 'The file size was not checked').toMatch(/^(413|422)$/);
         expect(await res.text(), 'The file was read, not rejected for its size').not.toContain('الأعمدة الناقصة');
     });
 });
