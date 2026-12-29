@@ -1,6 +1,7 @@
 // بيبني ملفات JMeter من ملف الـ smoke:
 //   node build-load-test.js          ➜ sallamat-load.jmx   (كل الـ endpoints + البحث والفلاتر)
 //   node build-load-test.js crud     ➜ sallamat-crud.jmx   (إنشاء مجموعة ➜ بحث ➜ حذف)
+//   node build-load-test.js campaign ➜ sallamat-campaign.jmx (إنشاء حملة مسودة ➜ حذفها)
 //   node build-load-test.js login    ➜ sallamat-login.jmx  (اللوجين تحت الحمل)
 //   node build-load-test.js stress <steps> <step-seconds> ➜ sallamat-stress.jmx (المستخدمين بيزيدوا على مراحل لحد ما السيستم يقع)
 const fs = require('fs');
@@ -15,7 +16,7 @@ const fail = (message) => {
     process.exit(1);
 };
 
-if (!['load', 'crud', 'login', 'stress'].includes(mode)) fail(`Unknown mode: ${mode}`);
+if (!['load', 'crud', 'campaign', 'login', 'stress'].includes(mode)) fail(`Unknown mode: ${mode}`);
 if (!fs.existsSync(path.join(dir, 'users.csv'))) fail('users.csv not found. Copy users.example.csv to users.csv');
 
 const accounts = new Set(read('users.csv').split('\n').slice(1).map((l) => l.split(',')[0].trim()).filter(Boolean)).size;
@@ -200,11 +201,11 @@ ${requests}
     if (skipped.length) console.log(`Skipped (not safe under load):\n  ${skipped.join('\n  ')}`);
 }
 
-// ============= crud: مجموعات العملاء بس، وبيمسح اللي هو عمله بس =============
-function buildCrud() {
-    const newName = `          <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="Unique group name">
+// ============= مشترك بين اختبارات الكتابة (crud و campaign) =============
+// اسم فريد PERF_<وقت>_<رقم المستخدم> لكل طلب إنشاء + تصفير الـ id القديم
+const uniqueName = (nameVar, idVar) => `          <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="Unique name">
             <stringProp name="scriptLanguage">groovy</stringProp>
-            <stringProp name="script">vars.put("groupName", "PERF_" + System.currentTimeMillis() + "_" + ctx.getThreadNum()); vars.put("groupId", "NOT_FOUND")</stringProp>
+            <stringProp name="script">vars.put("${nameVar}", "PERF_" + System.currentTimeMillis() + "_" + ctx.getThreadNum()); vars.put("${idVar}", "NOT_FOUND")</stringProp>
           </JSR223PreProcessor>
           <hashTree/>
           <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="JSON body">
@@ -216,6 +217,14 @@ function buildCrud() {
             </collectionProp>
           </HeaderManager>
           <hashTree/>`;
+// أي 2xx مقبول (201 للإنشاء)
+const writeConfig = sharedTokenConfig
+    .replace('<stringProp name="1">200</stringProp>', '<stringProp name="1">2\\d\\d</stringProp>')
+    .replace('<intProp name="Assertion.test_type">8</intProp>', '<intProp name="Assertion.test_type">1</intProp>');
+
+// ============= crud: مجموعات العملاء بس، وبيمسح اللي هو عمله بس =============
+function buildCrud() {
+    const newName = uniqueName('groupName', 'groupId');
     // الـ id بيتاخد من الصف اللي اسمه مطابق للاسم اللي اتعمل دلوقتي ➜ مستحيل يمسح مجموعة تانية
     const findId = `          <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="Id of my group only">
             <stringProp name="JSONPostProcessor.referenceNames">groupId</stringProp>
@@ -237,15 +246,57 @@ ${sampler({ name: 'DELETE my group', urlPath: '/api/customer-groups/${groupId}',
           </hashTree>`,
     ].join('\n');
 
-    const headers = sharedTokenConfig
-        .replace('<stringProp name="1">200</stringProp>', '<stringProp name="1">2\\d\\d</stringProp>')
-        .replace('<intProp name="Assertion.test_type">8</intProp>', '<intProp name="Assertion.test_type">1</intProp>');
-
     write('sallamat-crud.jmx', 'Sallamat - Create and delete groups', [
         setupGroup,
-        userGroup({ users: '${__P(users,1)}', rampup: '${__P(rampup,5)}', loops: '${__P(loops,3)}', body: `${headers}\n${requests}` }),
+        userGroup({ users: '${__P(users,1)}', rampup: '${__P(rampup,5)}', loops: '${__P(loops,3)}', body: `${writeConfig}\n${requests}` }),
     ]);
     console.log('sallamat-crud.jmx built');
+}
+
+// ============= campaign: POST /api/campaign (مسودة بس) وبيمسح اللي هو عمله بس =============
+// الأمان: save_as_draft: true ومن غير قالب ولا مستلمين ➜ مفيش أي رسالة بتتبعت ولا رصيد بيتصرف
+function buildCampaign() {
+    // الـ id من رد الإنشاء نفسه ➜ مستحيل يمسح حملة تانية
+    const createdId = `          <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="Id of my campaign">
+            <stringProp name="JSONPostProcessor.referenceNames">campaignId</stringProp>
+            <stringProp name="JSONPostProcessor.jsonPathExprs">$.data.id</stringProp>
+            <stringProp name="JSONPostProcessor.match_numbers">1</stringProp>
+            <stringProp name="JSONPostProcessor.defaultValues">NOT_FOUND</stringProp>
+          </JSONPostProcessor>
+          <hashTree/>
+          <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="Saved as a draft with no recipients">
+            <stringProp name="scriptLanguage">groovy</stringProp>
+            <stringProp name="cacheKey">true</stringProp>
+            <stringProp name="script">${xml(`def data = null
+try { data = new groovy.json.JsonSlurper().parseText(prev.getResponseDataAsString().trim())?.data } catch (ignored) {}
+if (data?.name != vars.get("campaignName") || data?.status != "\\u0645\\u0633\\u0648\\u062f\\u0629" || data?.customers_count != 0) {
+    AssertionResult.setFailure(true)
+    AssertionResult.setFailureMessage("Campaign was not saved as a draft with 0 recipients")
+}`)}</stringProp>
+          </JSR223Assertion>
+          <hashTree/>`;
+    const requests = [
+        sampler({
+            name: 'POST create campaign (draft)',
+            urlPath: '/api/campaign',
+            method: 'POST',
+            body: '{"name":"${campaignName}","save_as_draft":true}',
+            children: `${uniqueName('campaignName', 'campaignId')}\n${createdId}`,
+        }),
+        `          <IfController guiclass="IfControllerPanel" testclass="IfController" testname="Only if my campaign was created">
+            <stringProp name="IfController.condition">\${__groovy(vars.get("campaignId") != "NOT_FOUND")}</stringProp>
+            <boolProp name="IfController.useExpression">true</boolProp>
+          </IfController>
+          <hashTree>
+${sampler({ name: 'DELETE my campaign', urlPath: '/api/campaign/${campaignId}', method: 'DELETE' })}
+          </hashTree>`,
+    ].join('\n');
+
+    write('sallamat-campaign.jmx', 'Sallamat - Create campaign (drafts)', [
+        setupGroup,
+        userGroup({ users: '${__P(users,3)}', rampup: '${__P(rampup,5)}', loops: '${__P(loops,5)}', body: `${writeConfig}\n${requests}` }),
+    ]);
+    console.log('sallamat-campaign.jmx built');
 }
 
 // ============= login =============
@@ -313,4 +364,4 @@ synchronized (props) {
     if (skipped.length) console.log(`Skipped (not safe under load):\n  ${skipped.join('\n  ')}`);
 }
 
-({ load: buildLoad, crud: buildCrud, login: buildLogin, stress: buildStress })[mode]();
+({ load: buildLoad, crud: buildCrud, campaign: buildCampaign, login: buildLogin, stress: buildStress })[mode]();

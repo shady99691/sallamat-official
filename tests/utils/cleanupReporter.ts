@@ -41,7 +41,8 @@ export default class CleanupReporter implements Reporter {
         const users = testData as unknown as Users;
         const authDir = path.resolve(this.config.projects[0]?.outputDir ?? 'test-results', '.auth');
         const ranWallet = [...this.files].some((f) => f.includes('/tests/specs/wallet/'));
-        const ranOther = [...this.files].some((f) => !f.includes('/tests/specs/wallet/'));
+        // محادثات واتساب (dev) مش بتعمل داتا محتاجة تنضيف ➜ منعملش لوجين على demo عشانها
+        const ranOther = [...this.files].some((f) => !/\/tests\/specs\/(wallet|whatsapp-chats)\//.test(f));
 
         const accounts: CleanupAccount[] = [];
         if (ranOther && users.validUser?.email) {

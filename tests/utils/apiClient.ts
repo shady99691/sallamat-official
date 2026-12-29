@@ -15,7 +15,10 @@ import { API_URL } from './env';
  *  ده عشان الـ demo بيرفض logins كتير ورا بعض (بيرجّع "البريد أو كلمة المرور غير صحيحة").
  */
 const TOKEN_FILE = path.resolve('playwright/.auth/api-token.json');
-const LOCK_FILE = TOKEN_FILE + '.lock';
+
+/** الأكونت اللي الـ token بتاعه – الافتراضي: validUser على demo */
+export type ApiAccount = { apiUrl: string; email: string; password: string; tokenFile: string };
+const DEFAULT_ACCOUNT: ApiAccount = { apiUrl: API_URL, ...testData.validUser, tokenFile: TOKEN_FILE };
 
 type Query = Record<string, string | number | boolean | Array<string | number> | undefined>;
 
@@ -30,17 +33,16 @@ function toQuery(params?: Query): string {
     return parts.length ? `?${parts.join('&')}` : '';
 }
 
-async function isTokenValid(ctx: APIRequestContext, token: string): Promise<boolean> {
-    const res = await sendWithThrottleWait('Token check', () => ctx.get(`${API_URL}/auth/merchant/show`, {
+async function isTokenValid(ctx: APIRequestContext, token: string, apiUrl: string): Promise<boolean> {
+    const res = await sendWithThrottleWait('Token check', () => ctx.get(`${apiUrl}/auth/merchant/show`, {
         headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
     }), { extendTestTimeout: false }).catch(() => null);
     // 429 مش معناه إن الـ token بايظ ➜ نكمّل بيه بدل login جديد يزوّد الـ throttling
     return !!res && (res.ok() || res.status() === 429);
 }
 
-async function login(ctx: APIRequestContext): Promise<string> {
-    const { email, password } = testData.validUser;
-    const res = await sendWithThrottleWait('API login', () => ctx.post(`${API_URL}/auth/merchant/login`, {
+async function login(ctx: APIRequestContext, { apiUrl, email, password }: ApiAccount): Promise<string> {
+    const res = await sendWithThrottleWait('API login', () => ctx.post(`${apiUrl}/auth/merchant/login`, {
         headers: { Accept: 'application/json' },
         data: { email, password },
     }), { extendTestTimeout: false });
@@ -84,34 +86,36 @@ async function sendWithThrottleWait(
 }
 
 /** token صالح: من الملف لو لسه شغال، وإلا login واحد (worker واحد بس بيعمله والباقي بيستنى) */
-export async function getApiToken(): Promise<string> {
-    fs.mkdirSync(path.dirname(TOKEN_FILE), { recursive: true });
+export async function getApiToken(account: ApiAccount = DEFAULT_ACCOUNT): Promise<string> {
+    const { apiUrl, email, tokenFile } = account;
+    const lockFile = tokenFile + '.lock';
+    fs.mkdirSync(path.dirname(tokenFile), { recursive: true });
     const ctx = await pwRequest.newContext();
     try {
         for (let attempt = 0; attempt < 400; attempt++) {
-            const cached = fs.existsSync(TOKEN_FILE) ? JSON.parse(fs.readFileSync(TOKEN_FILE, 'utf8')) : null;
-            if (cached?.apiUrl === API_URL && cached?.email === testData.validUser.email && cached?.token
-                && await isTokenValid(ctx, cached.token)) {
+            const cached = fs.existsSync(tokenFile) ? JSON.parse(fs.readFileSync(tokenFile, 'utf8')) : null;
+            if (cached?.apiUrl === apiUrl && cached?.email === email && cached?.token
+                && await isTokenValid(ctx, cached.token, apiUrl)) {
                 return cached.token;
             }
 
             // lock: worker واحد بس يعمل login
             let fd: number | null = null;
-            try { fd = fs.openSync(LOCK_FILE, 'wx'); } catch { /* حد تاني بيعمل login */ }
+            try { fd = fs.openSync(lockFile, 'wx'); } catch { /* حد تاني بيعمل login */ }
             if (fd === null) {
                 // lock قديم (رن اتقفل في النص) ➜ نشيله (150s: أطول من أقصى انتظار للـ login مع الـ 429)
-                const lock = fs.statSync(LOCK_FILE, { throwIfNoEntry: false });
-                if (lock && Date.now() - lock.mtimeMs > 150_000) fs.rmSync(LOCK_FILE, { force: true });
+                const lock = fs.statSync(lockFile, { throwIfNoEntry: false });
+                if (lock && Date.now() - lock.mtimeMs > 150_000) fs.rmSync(lockFile, { force: true });
                 await sleep(500);
                 continue;
             }
             try {
-                const token = await login(ctx);
-                fs.writeFileSync(TOKEN_FILE, JSON.stringify({ apiUrl: API_URL, email: testData.validUser.email, token }));
+                const token = await login(ctx, account);
+                fs.writeFileSync(tokenFile, JSON.stringify({ apiUrl, email, token }));
                 return token;
             } finally {
                 fs.closeSync(fd);
-                fs.rmSync(LOCK_FILE, { force: true });
+                fs.rmSync(lockFile, { force: true });
             }
         }
         throw new Error('Timed out waiting for the API token');
@@ -142,16 +146,21 @@ export class SallamatApi {
     /** IDs تصنيفات الحملات اللي التيست عملها – بتتمسح بعد التيست */
     readonly createdCategoryIds = new Set<number>();
 
-    constructor(readonly ctx: APIRequestContext, private readonly token: string | null) {}
+    constructor(
+        readonly ctx: APIRequestContext,
+        private readonly token: string | null,
+        /** الافتراضي demo – تستات محادثات واتساب بتبعت WALLET_API_URL (dev) */
+        private readonly baseUrl: string = API_URL,
+    ) {}
 
     /** نفس الـ client من غير Authorization header (لتستات 401) */
     withoutToken(): SallamatApi {
-        return new SallamatApi(this.ctx, null);
+        return new SallamatApi(this.ctx, null, this.baseUrl);
     }
 
     /** بيبعت الـ request ويطبع Payload / Response في التيرمنال والريبورت */
     async call(method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', apiPath: string, opts: CallOptions = {}): Promise<APIResponse> {
-        const url = `${API_URL}${apiPath}${toQuery(opts.params)}`;
+        const url = `${this.baseUrl}${apiPath}${toQuery(opts.params)}`;
         const headers: Record<string, string> = { Accept: 'application/json', ...opts.headers };
         if (this.token) headers.Authorization = `Bearer ${this.token}`;
         return sendAndLog(
@@ -176,7 +185,7 @@ export class SallamatApi {
 
     /** request من غير لوج (للتنضيف بعد التيست) ➜ الـ status (0 = network error) */
     async quiet(method: 'GET' | 'PUT' | 'DELETE', apiPath: string): Promise<number> {
-        const res = await this.ctx.fetch(`${API_URL}${apiPath}`, {
+        const res = await this.ctx.fetch(`${this.baseUrl}${apiPath}`, {
             method,
             headers: { Accept: 'application/json', ...(this.token ? { Authorization: `Bearer ${this.token}` } : {}) },
         }).catch(() => null);
@@ -185,7 +194,7 @@ export class SallamatApi {
 
     /** GET من غير لوج ➜ JSON body (أو null) */
     async quietJson(apiPath: string): Promise<any> {
-        const res = await this.ctx.get(`${API_URL}${apiPath}`, {
+        const res = await this.ctx.get(`${this.baseUrl}${apiPath}`, {
             headers: { Accept: 'application/json', ...(this.token ? { Authorization: `Bearer ${this.token}` } : {}) },
         }).catch(() => null);
         return res?.ok() ? res.json().catch(() => null) : null;
