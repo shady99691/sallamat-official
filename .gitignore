@@ -18,6 +18,7 @@ node_modules/
 /performance/endpoints.txt
 /performance/sallamat-load.jmx
 /performance/sallamat-crud.jmx
+/performance/sallamat-campaign.jmx
 /performance/sallamat-login.jmx
 /performance/sallamat-stress.jmx
 
