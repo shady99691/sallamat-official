@@ -1259,12 +1259,12 @@ npx playwright test tests/specs/wallet/auto-campaigns/04-activate-no-deduction.s
 
 > على بيئة الـ **dev** بأكونت المحفظة (`walletUser`). تغطية الريكويرمنت حالة بحالة: [tests/specs/whatsapp-chats/README.md](tests/specs/whatsapp-chats/README.md)
 >
-> 🛑 مفيش رسالة واتساب حقيقية بتتبعت في الرن العادي: الإرسال في تستات الـ UI محاكاة. تستات `@spend` (3) بتبعت رسالة حقيقية لرقم التستات بس، وSkipped من غير `ALLOW_SPEND=1`.
+> 🛑 مفيش رسالة واتساب حقيقية بتتبعت في الرن العادي: الإرسال في تستات الـ UI محاكاة. تستات `@spend` (11) بتبعت رسالة حقيقية لرقم التستات بس، وSkipped من غير `ALLOW_SPEND=1`.
 >
 > 📱 لازم يكون فيه محادثة مع رقم التستات (`recipientPhone`). لو مفيش، ابعت من الموبايل رسالة لرقم المتجر.
 
 ```bash
-# الكل (91 ملف)
+# الكل (136 ملف)
 npm run test:chats
 
 # الواجهة بس / الـ API بس
@@ -1556,6 +1556,141 @@ npx playwright test tests/specs/whatsapp-chats/api/35-send-text-real.spec.ts
 
 # إرسال قالب حقيقي، والقالب مش بيمدد نافذة الـ 24 ساعة (UC-2 Business Rules)
 npx playwright test tests/specs/whatsapp-chats/api/36-send-template-real.spec.ts
+
+# GET /conversations/{uuid}: تفاصيل المحادثة = نفس بياناتها في القائمة (valid)
+npx playwright test tests/specs/whatsapp-chats/api/37-conversation-details-match-list.spec.ts
+
+# البحث بالرقم بأي شكل بيكتبه التاجر (valid)
+npx playwright test tests/specs/whatsapp-chats/api/38-search-phone-formats.spec.ts
+
+# فلتر فاضي = من غير فلتر (valid)
+npx playwright test tests/specs/whatsapp-chats/api/39-empty-filters.spec.ts
+
+# كذا فلتر مع بعض ➜ لازم كلهم يتطبقوا (valid)
+npx playwright test tests/specs/whatsapp-chats/api/40-combined-filters.spec.ts
+
+# أقل وأكبر حجم صفحة مسموح: 1 و 100 (boundary – valid)
+npx playwright test tests/specs/whatsapp-chats/api/41-page-size-boundaries.spec.ts
+
+# رقم أو حجم صفحة غلط ➜ 422 (invalid)
+npx playwright test tests/specs/whatsapp-chats/api/42-invalid-pagination.spec.ts
+
+# الصفحات ورا بعض = القائمة كلها، من غير تكرار ولا فقد (valid)
+npx playwright test tests/specs/whatsapp-chats/api/43-pages-do-not-overlap.spec.ts
+
+# فلتر مش معروف أو نوعه غلط ➜ 422 (invalid)
+npx playwright test tests/specs/whatsapp-chats/api/44-invalid-filter-types.spec.ts
+
+# طول نص البحث: 100 حرف مقبول و 101 مرفوض (boundary)
+npx playwright test tests/specs/whatsapp-chats/api/45-search-length.spec.ts
+
+# SQL / HTML / رموز في البحث ➜ نص عادي: مفيش 500 ومفيش محادثات بترجع (security)
+npx playwright test tests/specs/whatsapp-chats/api/46-search-injection.spec.ts
+
+# ID محادثة شكله غلط (مش UUID) ➜ 404 مش 500 (invalid)
+npx playwright test tests/specs/whatsapp-chats/api/47-malformed-conversation-id.spec.ts
+
+# أقل وأكبر limit لسجل الرسائل: 1 و 100 (boundary – valid)
+npx playwright test tests/specs/whatsapp-chats/api/48-messages-limit-boundaries.spec.ts
+
+# limit سالب / نص / كسر / أول قيمة فوق الحد ➜ 422 (invalid)
+npx playwright test tests/specs/whatsapp-chats/api/49-messages-limit-types.spec.ts
+
+# before غلط ➜ 422 (invalid)
+npx playwright test tests/specs/whatsapp-chats/api/50-messages-invalid-before.spec.ts
+
+# آخر سجل الرسائل: مفيش أقدم ➜ list فاضية و has_more = false (valid)
+npx playwright test tests/specs/whatsapp-chats/api/51-messages-history-end.spec.ts
+
+# آخر رسالة في القائمة = أحدث رسالة في السجل (valid)
+npx playwright test tests/specs/whatsapp-chats/api/52-last-message-matches-history.spec.ts
+
+# تحميل مرفق مش موجود ➜ 404 مش 500 (invalid)
+npx playwright test tests/specs/whatsapp-chats/api/53-media-unavailable.spec.ts
+
+# سجل طلبات العميل: البيانات والصفحات (valid)
+npx playwright test tests/specs/whatsapp-chats/api/54-orders-pagination.spec.ts
+
+# صفحات غلط في سجل الطلبات ➜ 422 (invalid)
+npx playwright test tests/specs/whatsapp-chats/api/55-orders-invalid-pagination.spec.ts
+
+# next_page_url لازم يحافظ على حجم الصفحة (paginate)
+npx playwright test tests/specs/whatsapp-chats/api/56-next-page-link.spec.ts
+
+# صفحات القوالب من غير تكرار، وصفحة بعد الآخر ➜ فاضية (valid)
+npx playwright test tests/specs/whatsapp-chats/api/57-templates-pagination.spec.ts
+
+# باراميترز غلط في قائمة القوالب ➜ 422 (invalid)
+npx playwright test tests/specs/whatsapp-chats/api/58-templates-invalid-params.spec.ts
+
+# بحث القوالب: الحروف الكبيرة والصغيرة زي بعض، والـ % حرف عادي مش wildcard
+npx playwright test tests/specs/whatsapp-chats/api/59-templates-search-special.spec.ts
+
+# معاينة من غير قيم / بقيمة فاضية / بمتغير مش موجود ➜ بيانات العميل الافتراضية (valid)
+npx playwright test tests/specs/whatsapp-chats/api/60-preview-default-values.spec.ts
+
+# معاينة قالب ببيانات غلط (invalid)
+npx playwright test tests/specs/whatsapp-chats/api/61-preview-invalid.spec.ts
+
+# نفس العملية مرتين ورا بعض ➜ نفس النتيجة ومفيش error ولا عداد بيزيد مرتين (idempotency)
+npx playwright test tests/specs/whatsapp-chats/api/62-repeated-actions.spec.ts
+
+# العدادات واحدة في summary و updates، وتساوي عدد تبويب غير المقروءة (valid)
+npx playwright test tests/specs/whatsapp-chats/api/63-counters-consistency.spec.ts
+
+# نص الرسالة نوعه غلط أو ناقص، أو JSON مكسور ➜ 422 ومفيش إرسال (invalid)
+npx playwright test tests/specs/whatsapp-chats/api/64-text-invalid-types.spec.ts
+
+# client_message_id غلط ➜ 422 في كل أنواع الإرسال (invalid)
+npx playwright test tests/specs/whatsapp-chats/api/65-invalid-client-message-id.spec.ts
+
+# template_id غلط ➜ 422 ومفيش إرسال (invalid)
+npx playwright test tests/specs/whatsapp-chats/api/66-template-invalid-id.spec.ts
+
+# مرفق مبعوت كنص مش ملف ➜ 422، ومرفق لمحادثة مش موجودة ➜ 404 (invalid)
+npx playwright test tests/specs/whatsapp-chats/api/67-media-invalid-request.spec.ts
+
+# إعادة إرسال بـ ID غلط (invalid)
+npx playwright test tests/specs/whatsapp-chats/api/68-resend-invalid-id.spec.ts
+
+# GET /updates: أول طلب، و cursor قديم جدًا (valid)
+npx playwright test tests/specs/whatsapp-chats/api/69-updates-cursor.spec.ts
+
+# cursor صفر / سالب / تاريخ / SQL ➜ 422 (invalid)
+npx playwright test tests/specs/whatsapp-chats/api/70-updates-invalid-cursor-types.spec.ts
+
+# توكن غلط ➜ 401 ومفيش بيانات بترجع (security)
+npx playwright test tests/specs/whatsapp-chats/api/71-invalid-token.spec.ts
+
+# باقي الـ endpoints من غير توكن ➜ 401 (تكملة 34)
+npx playwright test tests/specs/whatsapp-chats/api/72-no-token-other-endpoints.spec.ts
+
+# من غير توكن ومن غير Accept: application/json ➜ لازم 401
+npx playwright test tests/specs/whatsapp-chats/api/73-no-token-without-accept-header.spec.ts
+
+# HTTP method غلط ➜ 405 (invalid)
+npx playwright test tests/specs/whatsapp-chats/api/74-wrong-method.spec.ts
+
+# رد الـ 405 ماينفعش يكشف تفاصيل السيرفر (security)
+npx playwright test tests/specs/whatsapp-chats/api/75-wrong-method-hides-stack-trace.spec.ts
+
+# إرسال كتير ورا بعض ➜ 429 برسالة واضحة (security)
+npx playwright test tests/specs/whatsapp-chats/api/76-send-rate-limit.spec.ts
+
+# نصوص صحيحة بتتحفظ زي ما اتكتبت: 4096 حرف (الحد الأقصى)، و Emoji وسطور و HTML (valid)
+npx playwright test tests/specs/whatsapp-chats/api/77-send-text-boundary-real.spec.ts
+
+# نفس الطلب 3 مرات في نفس اللحظة (double click) ➜ رسالة واحدة بس (race condition)
+npx playwright test tests/specs/whatsapp-chats/api/78-send-parallel-duplicates-real.spec.ts
+
+# ملف فاضي، أو ملف نص متسمّي .png ➜ لازم يترفض (invalid)
+npx playwright test tests/specs/whatsapp-chats/api/79-media-fake-content-real.spec.ts
+
+# رسالة حرة بعد انتهاء الـ 24 ساعة ➜ السيرفر لازم يرفضها (UC-2 Alternative 1)
+npx playwright test tests/specs/whatsapp-chats/api/80-text-window-closed-real.spec.ts
+
+# إعادة إرسال رسالة وصلت فعلًا، أو رسالة واردة ➜ لازم تترفض (invalid)
+npx playwright test tests/specs/whatsapp-chats/api/81-resend-not-allowed-real.spec.ts
 ```
 
 ---
